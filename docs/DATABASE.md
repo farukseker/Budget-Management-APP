@@ -97,6 +97,12 @@ Suggested fields:
 Rules:
 - Define behavior for dates such as the 29th, 30th, or 31st in shorter months. Recommended default: clamp to the last day of the target month.
 - Define leap-day behavior for yearly schedules.
+- Monthly schedules retain the original day-of-month anchor (29, 30, or 31) and clamp each target month to its last day.
+- Leap-day yearly schedules use February 29 in leap years and clamp to February 28 in non-leap years.
+- Missed occurrences are processed from `nextDueDate` through the local date when the app starts or returns to the foreground.
+- In `prompt` mode, missed occurrences remain due until the user confirms or skips each one. Confirmation can edit the title, amount, or accounting date for that occurrence without changing the rule.
+- In opt-in `automatic` mode, missed occurrences create actual recurring transactions through the foreground date.
+- `skip` advances the rule without creating an actual transaction.
 - Use occurrence keys such as `recurring:<ruleId>:<YYYY-MM-DD>`.
 - Do not create duplicates when the app is opened repeatedly.
 - Automatic mode should be opt-in.
@@ -118,7 +124,9 @@ Suggested fields:
 - `lastPaymentDate`: optional
 - `nextRenewalDate`
 - `endDate`: optional
-- `status`: `active | paused | cancelled | expired`
+- `status`: `active | paused | cancelled | expired | archived`
+- `dayOfMonth`: optional monthly anchor used to preserve month-end renewal behavior
+- `customUnit`: optional `day | week | month | year` unit for custom intervals
 - `paymentMethodLabel`: optional, non-sensitive display label only
 - `website`: optional
 - `reminderDays`: array of non-negative integers, e.g. `[7, 3, 1, 0]`
@@ -151,6 +159,8 @@ Rules:
 - Budget usage is calculated from actual expense transactions in the relevant period.
 - Do not count subscription monthly equivalents as actual expenses in the month; count the actual payment transaction.
 - If rollover is implemented, model it explicitly and document the calculation.
+- Task 06 implements repository-backed monthly budgets without rollover.
+- Budget uniqueness is enforced by category, year, month, and currency at the repository boundary.
 
 ### settings
 

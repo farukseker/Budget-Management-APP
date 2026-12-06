@@ -58,11 +58,13 @@ export interface SubscriptionDocument {
   currency: string;
   billingInterval: 'weekly' | 'monthly' | 'quarterly' | 'yearly' | 'custom';
   intervalCount: number;
+  dayOfMonth?: number;
   startDate: string;
   lastPaymentDate?: string;
   nextRenewalDate: string;
   endDate?: string;
-  status: 'active' | 'paused' | 'cancelled' | 'expired';
+  status: 'active' | 'paused' | 'cancelled' | 'expired' | 'archived';
+  customUnit?: 'day' | 'week' | 'month' | 'year';
   paymentMethodLabel?: string;
   website?: string;
   reminderDays: number[];

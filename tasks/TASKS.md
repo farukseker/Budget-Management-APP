@@ -7,10 +7,10 @@ Statuses: `Pending`, `In Progress`, `Blocked`, `Completed`.
 | 00 | Project inspection and setup | None | Completed |
 | 01 | Local document database layer | 00 | Completed |
 | 02 | Categories and transaction management | 01 | Completed |
-| 03 | Recurring income and expense engine | 01, 02 | Pending |
-| 04 | Subscription management | 01, 02 | Pending |
-| 05 | Local notification system | 00, 03, 04 | Pending |
-| 06 | Monthly budget management | 01, 02 | Pending |
+| 03 | Recurring income and expense engine | 01, 02 | Completed |
+| 04 | Subscription management | 01, 02 | Completed |
+| 05 | Local notification system | 00, 03, 04 | Completed |
+| 06 | Monthly budget management | 01, 02 | Completed |
 | 07 | Dashboard and reports | 02, 03, 04, 06 | Pending |
 | 08 | Backup and data export/import | 01, 02, 03, 04, 06 | Pending |
 | 09 | Integration testing, accessibility, and polish | 00-08 | In Progress |

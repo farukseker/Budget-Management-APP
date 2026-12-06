@@ -12,7 +12,9 @@
   },
   "dependencies": {
     "@capacitor/android": "^9",
+    "@capacitor/app": "^9",
     "@capacitor/core": "^9",
+    "@capacitor/local-notifications": "^9",
     "@capacitor/preferences": "^9",
     "@tailwindcss/vite": "^4.3.5",
     "daisyui": "^5.8.3",

@@ -1,7 +1,7 @@
 # Task 04 - Subscription Management
 
 ## Status
-Pending
+Completed
 
 ## Objective
 Implement a dedicated subscription module that tracks service details, billing cycles, renewals, expected payments, and subscription cost analysis.
@@ -12,35 +12,35 @@ Tasks 01 and 02.
 ## Requirements
 
 ### Subscription records
-- [ ] Create, view, edit, pause, resume, cancel, and archive subscriptions.
-- [ ] Store service name, provider, category, amount, currency, billing interval, and interval count.
-- [ ] Store start date, last payment date, next renewal date, and optional end date.
-- [ ] Store optional website, non-sensitive payment method label, notes, and reminder preferences.
-- [ ] Never store card numbers, CVV, account passwords, or payment credentials.
-- [ ] Preserve subscription history after cancellation.
+- [x] Create, view, edit, pause, resume, cancel, and archive subscriptions.
+- [x] Store service name, provider, category, amount, currency, billing interval, and interval count.
+- [x] Store start date, last payment date, next renewal date, and optional end date.
+- [x] Store optional website, non-sensitive payment method label, notes, and reminder preferences.
+- [x] Never store card numbers, CVV, account passwords, or payment credentials.
+- [x] Preserve subscription history after cancellation.
 
 ### Renewal and payment handling
-- [ ] Display upcoming renewals in date order.
-- [ ] Allow the user to record a payment manually.
-- [ ] When recording payment, create one linked actual expense transaction.
-- [ ] Update last payment and next renewal dates.
-- [ ] Prevent duplicate payment transactions with a stable key based on subscription and billing period.
-- [ ] Do not treat an expected renewal as a completed expense.
-- [ ] Define how cancellation effective dates and pauses affect upcoming forecasts.
+- [x] Display upcoming renewals in date order.
+- [x] Allow the user to record a payment manually.
+- [x] When recording payment, create one linked actual expense transaction.
+- [x] Update last payment and next renewal dates.
+- [x] Prevent duplicate payment transactions with a stable key based on subscription and billing period.
+- [x] Do not treat an expected renewal as a completed expense.
+- [x] Define how cancellation effective dates and pauses affect upcoming forecasts.
 
 ### Cost analysis
-- [ ] Calculate monthly equivalent cost for weekly, monthly, quarterly, and yearly billing.
-- [ ] Calculate annualized subscription cost.
-- [ ] Show upcoming payment totals for 7, 30, and 90 days.
-- [ ] Keep actual cash flow separate from normalized monthly cost.
-- [ ] Do not sum different currencies without an explicit exchange-rate source. No online exchange service is in scope.
+- [x] Calculate monthly equivalent cost for weekly, monthly, quarterly, and yearly billing.
+- [x] Calculate annualized subscription cost.
+- [x] Show upcoming payment totals for 7, 30, and 90 days.
+- [x] Keep actual cash flow separate from normalized monthly cost.
+- [x] Do not sum different currencies without an explicit exchange-rate source. No online exchange service is in scope.
 
 ### User interface
-- [ ] Subscription list with active, paused, and cancelled filters.
-- [ ] Subscription detail view with payment and renewal history.
-- [ ] Add/edit form with billing interval and date validation.
-- [ ] Upcoming renewals view/calendar.
-- [ ] Cost summary clearly labeling actual amounts versus normalized estimates.
+- [x] Subscription list with active, paused, and cancelled filters.
+- [x] Subscription detail view with payment and renewal history.
+- [x] Add/edit form with billing interval and date validation.
+- [x] Upcoming renewals view/calendar.
+- [x] Cost summary clearly labeling actual amounts versus normalized estimates.
 
 ## Acceptance Criteria
 - Annual subscription payment appears as its full actual expense in the month paid.
@@ -53,18 +53,42 @@ Tasks 01 and 02.
 - All data works offline and persists locally.
 
 ## Testing
-- [ ] Monthly subscription
-- [ ] Annual subscription
-- [ ] Quarterly subscription
-- [ ] Month-end renewal dates
-- [ ] Pause/resume/cancel
-- [ ] Manual payment recording
-- [ ] Duplicate payment prevention
-- [ ] Monthly equivalent and annualized cost calculations
-- [ ] Multi-currency display without invalid aggregation
+- [x] Monthly subscription
+- [x] Annual subscription
+- [x] Quarterly subscription
+- [x] Month-end renewal dates
+- [x] Pause/resume/cancel
+- [x] Manual payment recording
+- [x] Duplicate payment prevention
+- [x] Monthly equivalent and annualized cost calculations
+- [x] Multi-currency display without invalid aggregation
 
 ## Implementation Notes
 
+- Monthly and custom-month renewals retain the original day-of-month anchor and clamp to shorter target months.
+- Yearly renewals clamp February 29 to February 28 outside leap years.
+- Paused subscriptions are excluded from forecasts; cancellation and archive states stop future active renewals.
+- Manual payment actions create one `source: 'subscription'` expense transaction with a stable subscription/billing-period occurrence key.
+- Monthly equivalents and annualized costs are estimates and remain separate from actual transaction cash flow.
+- Multiple currencies are shown separately with no exchange-rate conversion.
+
 ## Files Changed
 
+- `src/data/subscriptions.ts`
+- `src/data/repositories.ts`
+- `src/data/types.ts`
+- `src/data/schemas.ts`
+- `src/components/ExpenseTracker.vue`
+- `src/data/database.test.ts`
+- `docs/DATABASE.md`
+- `tasks/04-subscription-management.md`
+- `tasks/TASKS.md`
+
 ## Completion Summary
+
+- Implemented subscription CRUD and lifecycle management, date-safe renewal calculations, manual payment recording with duplicate prevention, upcoming renewal views, 7/30/90-day forecast totals, and normalized monthly/annual cost estimates.
+- Important implementation files are `src/data/subscriptions.ts`, subscription repository methods, and the subscription UI in `src/components/ExpenseTracker.vue`.
+- Tests and commands run:
+  - `bun run test` - passed: 20 tests.
+  - `bun run build` - passed.
+- Known limitations: native notification scheduling remains for Task 05. Different currencies are displayed separately because no exchange-rate source is in scope.
