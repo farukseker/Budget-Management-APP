@@ -48,6 +48,8 @@ Tasks 00 through 08.
 - Added Tailwind CSS 4 and daisyUI 5 to the Astro build.
 - Enabled Vue client hydration so transaction and category actions work in the browser.
 - Added the RxDB development-mode plugin to expose local database initialization errors during development.
+- Extracted recurring transactions, subscriptions, and budgets into focused Vue section components. `ExpenseTracker.vue` retains shared state and persistence actions; sections use typed props and events.
+- Kept Astro's page shell and `client:load` hydration boundary unchanged.
 
 ## Files Changed
 - `astro.config.mjs`
@@ -71,3 +73,16 @@ Tasks 00 through 08.
     - Some roadmap features have separate pending tasks and are shown as disabled navigation items until implemented.
   - Follow-up work:
     - Complete the remaining integration, accessibility, persistence, notification, backup, and native validation requirements.
+- Component modularization follow-up:
+  - What was implemented: extracted `RecurringTransactionsSection.vue`, `SubscriptionsSection.vue`, and `BudgetsSection.vue`; domain data and repository actions remain in the root Vue island and flow through typed props/events.
+  - Important files changed: `src/components/ExpenseTracker.vue`, `src/components/expense-tracker/`, and `docs/ARCHITECTURE.md`.
+  - Tests and commands actually run:
+    - `bun run test` - passed: 28 tests.
+    - `bun run build` - passed.
+    - Browser reload smoke check - all three extracted sections rendered; the existing local database reported an RxDB `DB6` schema-hash mismatch in the browser console.
+    - `bunx tsc --noEmit` - unavailable as a project check: there is no `tsconfig.json` or TypeScript check script, so `tsc` printed CLI help and exited with code 1.
+  - Known limitations:
+    - The browser's pre-existing RxDB `DB6` schema mismatch prevents verifying the loaded finance data and interactive flows; it is unrelated to the component extraction and was not changed here.
+    - No standalone TypeScript type-check configuration is present; the Astro production build compiles the Vue components.
+  - Follow-up work:
+    - Resolve the RxDB schema version/migration issue separately and add an explicit type-check workflow if desired.

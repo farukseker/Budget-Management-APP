@@ -11,8 +11,8 @@ Statuses: `Pending`, `In Progress`, `Blocked`, `Completed`.
 | 04 | Subscription management | 01, 02 | Completed |
 | 05 | Local notification system | 00, 03, 04 | Completed |
 | 06 | Monthly budget management | 01, 02 | Completed |
-| 07 | Dashboard and reports | 02, 03, 04, 06 | Pending |
-| 08 | Backup and data export/import | 01, 02, 03, 04, 06 | Pending |
+| 07 | Dashboard and reports | 02, 03, 04, 06 | Completed |
+| 08 | Backup and data export/import | 01, 02, 03, 04, 06 | Completed |
 | 09 | Integration testing, accessibility, and polish | 00-08 | In Progress |
 
 ## Execution rules
@@ -27,4 +27,4 @@ Statuses: `Pending`, `In Progress`, `Blocked`, `Completed`.
 
 ## Current progress
 
-No tasks have been verified as completed yet.
+Tasks 00-06 are marked Completed. Task 09 remains In Progress; the ExpenseTracker component extraction does not complete its remaining integration and platform-validation criteria.

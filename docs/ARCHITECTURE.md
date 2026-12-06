@@ -33,6 +33,10 @@ RxDB collections
 Local storage adapter (initially Dexie / IndexedDB)
 ```
 
+## Astro and Vue component boundaries
+
+Astro owns the document shell and hydrates `ExpenseTracker.vue` as the page's client-side Vue island. Keep shared page state and repository access in that root component; render recurring transactions, subscriptions, and budgets through focused Vue section components under `src/components/expense-tracker/`. Pass data and formatting functions as props and report user actions through typed events so the sections stay presentational and do not access persistence directly.
+
 Capacitor native capabilities are accessed through plugins, not directly from domain components.
 
 ```text
@@ -103,9 +107,23 @@ Notification scheduling must be deterministic:
 - Handle permission denial and platform errors
 - Re-schedule after relevant changes and app startup
 
+## Dashboard and reports
+
+Dashboard and report values are derived on read from transaction, budget, recurring, and subscription documents. Monthly, yearly, and custom date ranges use date-only boundaries.
+
+- Cash flow income, expense, and net values are grouped by currency.
+- Category spending includes actual expense transactions only.
+- Budget progress uses actual expenses in the budget category, month, and currency.
+- Recent transactions come from the selected report range and are sorted newest first.
+- Upcoming recurring items and subscription renewals are forecasts only.
+- Subscription normalized monthly cost is analytical and is not added to actual expenses or cash flow.
+
 ## Data safety
 
 - Export and restore must be tested.
 - Migrations must preserve data.
 - Destructive actions require confirmation.
 - Never log full financial documents in production logs.
+- JSON backups are versioned and include all user-owned collections plus export metadata.
+- Restore is an explicit replacement operation, with a pre-restore recovery snapshot and rollback attempt on insertion failure.
+- CSV export is transaction-only and uses quoted escaped fields, date-only dates, integer minor units, and explicit currency codes.

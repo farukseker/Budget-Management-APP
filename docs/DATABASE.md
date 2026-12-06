@@ -217,3 +217,19 @@ Create indexes for common queries:
 - budgets by year, month, categoryId
 
 Enforce idempotency through deterministic occurrence keys and uniqueness where supported. If storage does not provide unique secondary constraints, implement a transaction-safe repository operation and test repeated execution.
+
+## Backup and restore
+
+- Backup format identifier: `offline-personal-finance`
+- Current backup version: `1`
+- Current application schema version: `1`
+- Backup JSON includes `format`, `backupVersion`, `schemaVersion`, `exportedAt`, and `data`.
+- `data` contains all user-owned collections: `transactions`, `categories`, `recurring_transactions`, `subscriptions`, `budgets`, and `settings`.
+- Backups contain no payment credentials or secrets. The subscription model stores only a non-sensitive payment-method label.
+- Imports are accepted only when the format, backup version, schema version, export timestamp, collection arrays, required fields, and unique document IDs validate successfully.
+- Unsupported backup versions or database schema versions are rejected explicitly.
+- Restore behavior is replacement, not merge: every collection is replaced by the backup contents after validation.
+- Before replacement, the current backup snapshot is saved locally under the Capacitor Preferences recovery key `restore-recovery-snapshot-v1`.
+- If collection insertion fails during restore, the implementation attempts to replace the partial restore with the pre-restore snapshot.
+- CSV export contains transaction date-only values, integer minor units, locale-formatted decimal amounts, currency codes, category and source metadata, and RFC-style quoted fields. Formula-leading CSV text is escaped with an apostrophe.
+- JSON and CSV downloads use browser Blob downloads, which require no remote service. Native file/share plugins are not required for the current web and Capacitor WebView flow, but physical-device download behavior remains a platform smoke-test item.

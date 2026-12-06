@@ -13,6 +13,18 @@ import { addScheduleInterval, getDueOccurrences, occurrenceKey } from './recurri
 import { addSubscriptionInterval, getAnnualizedCostMinor, getMonthlyEquivalentMinor, getUpcomingRenewals } from './subscriptions';
 import { getExpectedNotificationSchedules, getNextMonthlyReviewDate, reconcileNotificationSchedules, subscriptionReminderNotificationId } from './notifications';
 import { calculateBudgetUsage, getMonthDateRange, validateBudgetInput } from './budgets';
+import { calculateCashFlow, calculateCategorySpending, getYearDateRange } from './reports';
+import {
+  BACKUP_FORMAT,
+  BACKUP_VERSION,
+  APP_SCHEMA_VERSION,
+  createBackup,
+  restoreBackup,
+  transactionsToCsv,
+  validateBackup,
+  type AppBackup,
+  type SnapshotStore,
+} from './backup';
 import type { BudgetDocument, RecurringTransactionDocument, SettingsDocument, SubscriptionDocument, TransactionDocument } from './types';
 
 addRxPlugin(RxDBDevModePlugin);
@@ -531,6 +543,37 @@ describe('local database', () => {
     expect(calculateBudgetUsage(budget, []).spentMinor).toBe(0);
   });
 
+  it('calculates monthly cash flow by currency and category spending', () => {
+    const items = [
+      transaction({ id: 'try-income', type: 'income', currency: 'TRY', amountMinor: 100000, date: '2026-12-05', categoryId: 'salary' }),
+      transaction({ id: 'try-expense', type: 'expense', currency: 'TRY', amountMinor: 25000, date: '2026-12-10', categoryId: 'groceries' }),
+      transaction({ id: 'usd-expense', type: 'expense', currency: 'USD', amountMinor: 5000, date: '2026-12-11', categoryId: 'groceries' }),
+      transaction({ id: 'outside-month', type: 'expense', currency: 'TRY', amountMinor: 90000, date: '2026-11-30', categoryId: 'groceries' }),
+    ];
+
+    expect(calculateCashFlow(items, '2026-12-01', '2026-12-31')).toEqual([
+      { currency: 'TRY', incomeMinor: 100000, expenseMinor: 25000, netMinor: 75000 },
+      { currency: 'USD', incomeMinor: 0, expenseMinor: 5000, netMinor: -5000 },
+    ]);
+    expect(calculateCategorySpending(items, '2026-12-01', '2026-12-31')).toEqual([
+      { currency: 'TRY', categoryId: 'groceries', spentMinor: 25000 },
+      { currency: 'USD', categoryId: 'groceries', spentMinor: 5000 },
+    ]);
+  });
+
+  it('calculates yearly summaries and dashboard consistency after edits', () => {
+    expect(getYearDateRange(2026)).toEqual({ startDate: '2026-01-01', endDate: '2026-12-31' });
+    expect(() => getYearDateRange(1999)).toThrow('valid report year');
+
+    const original = transaction({ id: 'editable-report', type: 'expense', currency: 'TRY', amountMinor: 30000, date: '2026-05-10', categoryId: 'bills' });
+    expect(calculateCashFlow([original], '2026-01-01', '2026-12-31')[0].expenseMinor).toBe(30000);
+    expect(calculateCategorySpending([original], '2026-01-01', '2026-12-31')[0].spentMinor).toBe(30000);
+
+    const edited = { ...original, amountMinor: 45000, categoryId: 'groceries', date: '2027-01-05' };
+    expect(calculateCashFlow([edited], '2026-01-01', '2026-12-31')).toEqual([]);
+    expect(calculateCategorySpending([edited], '2026-01-01', '2026-12-31')).toEqual([]);
+  });
+
   it('handles month and year boundaries and validates budget input', () => {
     expect(getMonthDateRange(2024, 2)).toEqual({ startDate: '2024-02-01', endDate: '2024-02-29' });
     expect(getMonthDateRange(2026, 12)).toEqual({ startDate: '2026-12-01', endDate: '2026-12-31' });
@@ -548,5 +591,115 @@ describe('local database', () => {
       limitMinor: 0,
       currency: 'try',
     }).length).toBeGreaterThan(0);
+  });
+
+  it('exports a complete versioned backup and restores it into an empty database', async () => {
+    const sourceName = `backup-source-${Date.now()}`;
+    const source = await initializeDatabase({ name: sourceName, storage: storage() });
+    await seedDefaultCategories();
+    await createCategoryRepository(source).create({
+      id: 'backup-category',
+      name: 'Backup category',
+      type: 'expense',
+      icon: 'tag',
+      color: 'primary',
+      isDefault: false,
+      createdAt: '2026-12-06T10:00:00.000Z',
+      updatedAt: '2026-12-06T10:00:00.000Z',
+    });
+    await createTransactionRepository(source).create(transaction({
+      id: 'backup-transaction',
+      categoryId: 'backup-category',
+    }));
+    await getOrCreateSettings();
+
+    const backup = await createBackup(source);
+    validateBackup(backup);
+    expect(backup.format).toBe(BACKUP_FORMAT);
+    expect(backup.backupVersion).toBe(BACKUP_VERSION);
+    expect(backup.schemaVersion).toBe(APP_SCHEMA_VERSION);
+    expect(backup.data.transactions).toHaveLength(1);
+    expect(backup.data.categories.some(item => item.id === 'backup-category')).toBe(true);
+
+    await closeDatabase();
+    const target = await initializeDatabase({ name: `backup-target-${Date.now()}`, storage: storage() });
+    let savedSnapshot: AppBackup | null = null;
+    const store: SnapshotStore = {
+      save: async snapshot => { savedSnapshot = snapshot; },
+      load: async () => savedSnapshot,
+    };
+
+    await restoreBackup(backup, target, store);
+    expect(await createTransactionRepository(target).getById('backup-transaction')).not.toBeNull();
+    expect(await createCategoryRepository(target).getById('backup-category')).not.toBeNull();
+  });
+
+  it('rejects corrupt and unsupported backup files without restoring', async () => {
+    const database = await initializeDatabase({ name: `backup-invalid-${Date.now()}`, storage: storage() });
+    await createTransactionRepository(database).create(transaction({ id: 'existing-before-invalid' }));
+
+    expect(() => validateBackup({ format: BACKUP_FORMAT })).toThrow('Backup version');
+    expect(() => validateBackup({
+      format: BACKUP_FORMAT,
+      backupVersion: 999,
+      schemaVersion: APP_SCHEMA_VERSION,
+      exportedAt: new Date().toISOString(),
+      data: {},
+    })).toThrow('Unsupported backup version');
+
+    await expect(restoreBackup({
+      format: BACKUP_FORMAT,
+      backupVersion: BACKUP_VERSION,
+      schemaVersion: APP_SCHEMA_VERSION,
+      exportedAt: new Date().toISOString(),
+      data: { transactions: null },
+    }, database)).rejects.toThrow();
+    expect(await createTransactionRepository(database).getById('existing-before-invalid')).not.toBeNull();
+  });
+
+  it('recovers existing data after a restore insertion failure', async () => {
+    const database = await initializeDatabase({ name: `backup-recovery-${Date.now()}`, storage: storage() });
+    await createTransactionRepository(database).create(transaction({ id: 'recover-me' }));
+    const backup = await createBackup(database);
+    const invalid = JSON.parse(JSON.stringify(backup)) as AppBackup;
+    invalid.data.categories.push({
+      id: 'invalid-category',
+      name: 'Invalid',
+      type: 'invalid' as CategoryDocument['type'],
+      icon: 'tag',
+      color: 'primary',
+      isDefault: false,
+      createdAt: '2026-12-06T10:00:00.000Z',
+      updatedAt: '2026-12-06T10:00:00.000Z',
+    });
+    let savedSnapshot: AppBackup | null = null;
+    const store: SnapshotStore = {
+      save: async snapshot => { savedSnapshot = snapshot; },
+      load: async () => savedSnapshot,
+    };
+
+    await expect(restoreBackup(invalid, database, store)).rejects.toThrow('previous data was recovered safely');
+    expect(savedSnapshot).not.toBeNull();
+    expect(await createTransactionRepository(database).getById('recover-me')).not.toBeNull();
+  });
+
+  it('exports CSV with escaped fields, date-only values, minor units, and currency', () => {
+    const csv = transactionsToCsv([
+      transaction({
+        id: 'csv',
+        date: '2026-12-06',
+        title: 'Market, "weekly"',
+        description: '=SUM(A1:A2)',
+        amountMinor: 12550,
+        currency: 'TRY',
+      }),
+    ], 'tr-TR');
+
+    expect(csv).toContain('"2026-12-06"');
+    expect(csv).toContain('"Market, ""weekly"""');
+    expect(csv).toContain("\"'=SUM(A1:A2)\"");
+    expect(csv).toContain('"12550"');
+    expect(csv).toContain('"125,50"');
+    expect(csv).toContain('"TRY"');
   });
 });

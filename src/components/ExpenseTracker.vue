@@ -19,7 +19,7 @@
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M18 12a7 7 0 0 0-12-4M6 12a7 7 0 0 0 12 4" /></svg>
           Tekrarlanan
         </button>
-        <button class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-base-content/65" type="button" disabled>
+        <button class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm" type="button" @click="openReportSection">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V7" /></svg>
           Raporlar
         </button>
@@ -54,182 +54,63 @@
         </button>
       </header>
 
-      <section id="recurring-section" class="mt-6">
-        <div class="mb-3 flex items-end justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-semibold">Tekrarlanan işlemler</h2>
-            <p class="mt-1 text-sm text-base-content/55">{{ recurringRules.length }} tanımlı</p>
-          </div>
-          <button class="btn btn-ghost btn-sm" type="button" @click="openNewRecurring">
-            Tekrar ekle
-          </button>
-        </div>
+      <DashboardReportsSection
+        :transactions="transactions"
+        :budgets="budgets"
+        :subscriptions="subscriptions"
+        :recurring-rules="recurringRules"
+        :due-occurrences="dueOccurrences"
+        :category-name="categoryName"
+        :format-amount="formatAmount"
+        :format-date="formatDate"
+      />
 
-        <div v-if="dueOccurrences.length" class="mb-3 alert alert-warning">
-          <div class="flex-1">
-            <p class="font-medium">{{ dueOccurrences.length }} işlem onay bekliyor</p>
-            <p class="text-xs">Prompt modundaki gecikmiş işlemler yalnızca onaylandığında kayda eklenir.</p>
-          </div>
-        </div>
+      <RecurringTransactionsSection
+        :rules="recurringRules"
+        :due-occurrences="dueOccurrences"
+        :format-date="formatDate"
+        :format-amount="formatAmount"
+        :frequency-label="recurringFrequencyLabel"
+        @create="openNewRecurring"
+        @edit="openEditRecurring"
+        @change-status="changeRecurringStatus"
+        @confirm-due="confirmDue"
+        @skip-due="skipDue"
+        @edit-due="openEditDue"
+      />
 
-        <div v-if="dueOccurrences.length" class="mb-3 grid gap-3 md:grid-cols-2">
-          <article v-for="due in dueOccurrences" :key="due.occurrenceKey" class="card border border-warning/30 bg-base-100">
-            <div class="card-body p-4">
-              <h3 class="card-title text-base">{{ due.rule.title }}</h3>
-              <p class="text-sm text-base-content/55">{{ formatDate(due.date) }} · {{ formatAmount(due.rule.amountMinor, due.rule.currency) }}</p>
-              <div v-if="due.rule.handlingMode === 'prompt'" class="card-actions mt-2">
-                <button class="btn btn-ghost btn-sm" type="button" @click="skipDue(due)">Atla</button>
-                <button class="btn btn-sm" type="button" @click="openEditDue(due)">Düzenle</button>
-                <button class="btn btn-primary btn-sm" type="button" @click="confirmDue(due)">Onayla</button>
-              </div>
-            </div>
-          </article>
-        </div>
+      <SubscriptionsSection
+        :subscriptions="subscriptions"
+        :filtered-subscriptions="filteredSubscriptions"
+        :upcoming-renewals="upcomingRenewals"
+        :filter="subscriptionFilter"
+        :normalized-summary="subscriptionNormalizedSummary"
+        :format-forecast-total="formatForecastTotal"
+        :format-date="formatDate"
+        :format-amount="formatAmount"
+        :get-monthly-equivalent="getMonthlyEquivalent"
+        :frequency-label="subscriptionFrequencyLabel"
+        @update:filter="subscriptionFilter = $event"
+        @create="openNewSubscription"
+        @edit="openEditSubscription"
+        @record-payment="openRecordSubscriptionPayment"
+        @change-status="changeSubscriptionStatus"
+      />
 
-        <div class="card border border-base-300/80 bg-base-100">
-          <div class="divide-y divide-base-300/60">
-            <article v-for="rule in recurringRules" :key="rule.id" class="flex items-center gap-3 px-4 py-3">
-              <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full" :class="rule.type === 'income' ? 'bg-success/10 text-success' : 'bg-error/10 text-error'">
-                {{ rule.type === 'income' ? '+' : '-' }}
-              </span>
-              <button class="min-w-0 flex-1 text-left" type="button" @click="openEditRecurring(rule)">
-                <span class="block truncate font-medium">{{ rule.title }}</span>
-                <span class="mt-0.5 block text-xs text-base-content/45">{{ recurringFrequencyLabel(rule) }} · Sonraki {{ formatDate(rule.nextDueDate) }}</span>
-              </button>
-              <span class="hidden font-semibold tabular-nums sm:block">{{ formatAmount(rule.amountMinor, rule.currency) }}</span>
-              <select class="select select-sm w-28" :value="rule.status" :aria-label="`${rule.title} durumu`" @change="changeRecurringStatus(rule, ($event.target as HTMLSelectElement).value)">
-                <option value="active">Aktif</option>
-                <option value="paused">Duraklatıldı</option>
-                <option value="ended">Sonlandırıldı</option>
-              </select>
-            </article>
-            <p v-if="recurringRules.length === 0" class="px-4 py-8 text-center text-sm text-base-content/55">Henüz tekrarlanan işlem tanımlanmadı.</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="subscription-section" class="mt-6">
-        <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-semibold">Abonelikler</h2>
-            <p class="mt-1 text-sm text-base-content/55">{{ subscriptions.length }} tanımlı</p>
-          </div>
-          <button class="btn btn-ghost btn-sm" type="button" @click="openNewSubscription">Abonelik ekle</button>
-        </div>
-
-        <div class="mb-3 grid gap-3 sm:grid-cols-3">
-          <article class="card border border-base-300/80 bg-base-100">
-            <div class="card-body p-4"><p class="text-xs text-base-content/55">Aktif ödemeler · 7 gün</p><p class="mt-2 text-xl font-semibold tabular-nums">{{ formatForecastTotal(7) }}</p></div>
-          </article>
-          <article class="card border border-base-300/80 bg-base-100">
-            <div class="card-body p-4"><p class="text-xs text-base-content/55">Aktif ödemeler · 30 gün</p><p class="mt-2 text-xl font-semibold tabular-nums">{{ formatForecastTotal(30) }}</p></div>
-          </article>
-          <article class="card border border-base-300/80 bg-base-100">
-            <div class="card-body p-4"><p class="text-xs text-base-content/55">Aktif ödemeler · 90 gün</p><p class="mt-2 text-xl font-semibold tabular-nums">{{ formatForecastTotal(90) }}</p></div>
-          </article>
-        </div>
-
-        <div class="mb-3 alert border border-base-300/80 bg-base-100">
-          <div>
-            <p class="font-medium">Tahmini aylık eşdeğer</p>
-            <p class="text-sm text-base-content/55">{{ subscriptionNormalizedSummary }}</p>
-            <p class="mt-1 text-xs text-base-content/45">Bu değer analiz amaçlıdır; gerçek nakit akışına dahil edilmez. Farklı para birimleri ayrı gösterilir.</p>
-          </div>
-        </div>
-
-        <div class="card border border-base-300/80 bg-base-100">
-          <div class="flex flex-wrap items-center gap-2 border-b border-base-300/70 p-3">
-            <button class="btn btn-sm" :class="subscriptionFilter === 'all' ? 'btn-active' : 'btn-ghost'" type="button" @click="subscriptionFilter = 'all'">Tümü</button>
-            <button class="btn btn-sm" :class="subscriptionFilter === 'active' ? 'btn-active' : 'btn-ghost'" type="button" @click="subscriptionFilter = 'active'">Aktif</button>
-            <button class="btn btn-sm" :class="subscriptionFilter === 'paused' ? 'btn-active' : 'btn-ghost'" type="button" @click="subscriptionFilter = 'paused'">Duraklatıldı</button>
-            <button class="btn btn-sm" :class="subscriptionFilter === 'cancelled' ? 'btn-active' : 'btn-ghost'" type="button" @click="subscriptionFilter = 'cancelled'">İptal edildi</button>
-          </div>
-          <div class="divide-y divide-base-300/60">
-            <article v-for="subscription in filteredSubscriptions" :key="subscription.id" class="grid gap-3 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
-              <button class="min-w-0 text-left" type="button" @click="openEditSubscription(subscription)">
-                <span class="block truncate font-medium">{{ subscription.name }}</span>
-                <span class="mt-0.5 block text-xs text-base-content/45">{{ subscription.provider || 'Sağlayıcı belirtilmedi' }} · {{ subscriptionFrequencyLabel(subscription) }}</span>
-                <span class="mt-1 block text-xs text-base-content/55">Sonraki yenileme: {{ subscription.status === 'active' ? formatDate(subscription.nextRenewalDate) : 'Yenileme yok' }}</span>
-              </button>
-              <div class="text-left sm:text-right">
-                <span class="block font-semibold tabular-nums">{{ formatAmount(subscription.amountMinor, subscription.currency) }}</span>
-                <span class="block text-xs text-base-content/45">Tahmini ay: {{ formatAmount(getMonthlyEquivalent(subscription), subscription.currency) }}</span>
-              </div>
-              <div class="flex flex-wrap gap-1">
-                <button v-if="subscription.status === 'active'" class="btn btn-primary btn-sm" type="button" @click="openRecordSubscriptionPayment(subscription)">Ödeme kaydet</button>
-                <select class="select select-sm w-32" :value="subscription.status" :aria-label="`${subscription.name} durumu`" @change="changeSubscriptionStatus(subscription, ($event.target as HTMLSelectElement).value)">
-                  <option value="active">Aktif</option>
-                  <option value="paused">Duraklatıldı</option>
-                  <option value="cancelled">İptal edildi</option>
-                  <option value="archived">Arşivlendi</option>
-                </select>
-              </div>
-            </article>
-            <p v-if="filteredSubscriptions.length === 0" class="px-4 py-8 text-center text-sm text-base-content/55">Bu filtrede abonelik bulunamadı.</p>
-          </div>
-        </div>
-
-        <div v-if="upcomingRenewals.length" class="mt-3 card border border-base-300/80 bg-base-100">
-          <div class="card-body p-4">
-            <h3 class="card-title text-base">Yaklaşan yenilemeler</h3>
-            <div class="mt-2 grid gap-2 md:grid-cols-2 lg:grid-cols-3">
-              <div v-for="subscription in upcomingRenewals" :key="subscription.id" class="flex items-center justify-between rounded-field border border-base-300/70 px-3 py-2">
-                <div><span class="block text-sm font-medium">{{ subscription.name }}</span><span class="text-xs text-base-content/45">{{ formatDate(subscription.nextRenewalDate) }}</span></div>
-                <span class="font-semibold tabular-nums">{{ formatAmount(subscription.amountMinor, subscription.currency) }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="budget-section" class="mt-6">
-        <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-semibold">Aylık bütçeler</h2>
-            <p class="mt-1 text-sm text-base-content/55">Gerçek gider hareketleriyle karşılaştırılır</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <input v-model="selectedBudgetMonth" type="month" class="input input-sm" :aria-label="'Bütçe dönemi'" />
-            <button class="btn btn-ghost btn-sm" type="button" @click="openNewBudget">Bütçe ekle</button>
-          </div>
-        </div>
-
-        <div class="grid gap-3 lg:grid-cols-2">
-          <article v-for="usage in budgetUsages" :key="usage.budget.id" class="card border border-base-300/80 bg-base-100">
-            <div class="card-body p-4">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <h3 class="card-title text-base">{{ categoryName(usage.budget.categoryId) }}</h3>
-                  <p class="text-xs text-base-content/45">{{ usage.budget.currency }} · Aylık limit</p>
-                </div>
-                <div class="flex gap-1">
-                  <button class="btn btn-ghost btn-xs" type="button" :aria-label="`${categoryName(usage.budget.categoryId)} bütçesini düzenle`" @click="openEditBudget(usage.budget)">Düzenle</button>
-                  <button class="btn btn-ghost btn-xs text-error" type="button" :aria-label="`${categoryName(usage.budget.categoryId)} bütçesini sil`" @click="deleteBudget(usage.budget)">Sil</button>
-                </div>
-              </div>
-              <div class="mt-3 flex items-end justify-between gap-3">
-                <div><span class="text-xs text-base-content/55">Harcanan</span><p class="font-semibold tabular-nums">{{ formatAmount(usage.spentMinor, usage.budget.currency) }}</p></div>
-                <div class="text-right"><span class="text-xs text-base-content/55">{{ usage.isOverBudget ? 'Limit aşımı' : 'Kalan' }}</span><p class="font-semibold tabular-nums" :class="usage.isOverBudget ? 'text-error' : ''">{{ formatAmount(usage.remainingMinor < 0 ? -usage.remainingMinor : usage.remainingMinor, usage.budget.currency) }}</p></div>
-              </div>
-              <progress class="progress mt-3 w-full" :class="usage.isOverBudget ? 'progress-error' : usage.percentageUsed >= 80 ? 'progress-warning' : 'progress-primary'" :value="Math.min(Math.round(usage.percentageUsed), 100)" max="100"></progress>
-              <p class="mt-1 text-xs text-base-content/55">%{{ usage.percentageUsed.toFixed(1) }} kullanıldı · Limit {{ formatAmount(usage.budget.limitMinor, usage.budget.currency) }}</p>
-            </div>
-          </article>
-          <article v-for="category in categoriesWithoutBudget" :key="category.id" class="card border border-dashed border-base-300/80 bg-base-100">
-            <div class="card-body p-4">
-              <div class="flex items-center justify-between gap-3">
-                <div><h3 class="card-title text-base">{{ category.name }}</h3><p class="text-xs text-base-content/45">Bu ay bütçe tanımlanmadı</p></div>
-                <button class="btn btn-sm" type="button" @click="openNewBudget(category.id)">Bütçe ekle</button>
-              </div>
-            </div>
-          </article>
-        </div>
-        <p v-if="budgetUsages.length === 0 && categoriesWithoutBudget.length === 0" class="card border border-base-300/80 bg-base-100 px-4 py-8 text-center text-sm text-base-content/55">Bu dönemde gösterilecek harcama kategorisi bulunamadı.</p>
-      </section>
+      <BudgetsSection
+        v-model:selected-month="selectedBudgetMonth"
+        :usages="budgetUsages"
+        :categories-without-budget="categoriesWithoutBudget"
+        :category-name="categoryName"
+        :format-amount="formatAmount"
+        @create="openNewBudget"
+        @edit="openEditBudget"
+        @delete="deleteBudget"
+      />
 
       <section class="mt-6 grid gap-3 lg:grid-cols-[1.45fr_1fr_1fr]">
         <div class="balance-panel relative min-h-44 overflow-hidden rounded-box border border-base-content/10 p-5 sm:p-6">
-          <p class="text-sm text-neutral-content/65">Toplam bakiye</p>
+          <p class="text-sm text-neutral-content/65">Toplam bakiye · {{ settings?.defaultCurrency ?? 'TRY' }}</p>
           <p class="mt-3 text-3xl font-semibold tabular-nums tracking-tight sm:text-4xl">{{ formattedBalance }}</p>
           <div class="absolute bottom-5 left-5 right-5 flex items-end justify-between sm:left-6 sm:right-6">
             <span class="text-xs text-neutral-content/55">Son kayıt {{ transactions.length ? formatDate(filteredTransactions[0]?.date ?? '') : 'henüz yok' }}</span>
@@ -242,7 +123,7 @@
         <article class="card border border-base-300/80 bg-base-100">
           <div class="card-body min-h-44 justify-between p-5">
             <div class="flex items-center justify-between">
-              <span class="text-sm text-base-content/60">Gelir</span>
+              <span class="text-sm text-base-content/60">Gelir · {{ settings?.defaultCurrency ?? 'TRY' }}</span>
               <span class="grid h-8 w-8 place-items-center rounded-full bg-success/10 text-success">
                 <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M7 10l5-5 5 5" /></svg>
               </span>
@@ -254,7 +135,7 @@
         <article class="card border border-base-300/80 bg-base-100">
           <div class="card-body min-h-44 justify-between p-5">
             <div class="flex items-center justify-between">
-              <span class="text-sm text-base-content/60">Gider</span>
+              <span class="text-sm text-base-content/60">Gider · {{ settings?.defaultCurrency ?? 'TRY' }}</span>
               <span class="grid h-8 w-8 place-items-center rounded-full bg-error/10 text-error">
                 <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M7 14l5 5 5-5" /></svg>
               </span>
@@ -350,7 +231,7 @@
     <nav class="dock dock-sm fixed bottom-0 left-0 right-0 z-20 border-t border-base-300 bg-base-100 md:hidden" aria-label="Mobil menü">
       <button class="dock-active"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg><span class="dock-label">İşlemler</span></button>
       <button type="button" @click="openSubscriptionSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg><span class="dock-label">Abonelikler</span></button>
-      <button disabled><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V7" /></svg><span class="dock-label">Raporlar</span></button>
+      <button type="button" @click="openReportSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V7" /></svg><span class="dock-label">Raporlar</span></button>
       <button type="button" @click="openBudgetSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 13l-7 7-9-9V4h7z" /></svg><span class="dock-label">Bütçe</span></button>
     </nav>
 
@@ -499,9 +380,41 @@
           <div class="modal-action">
             <button class="btn" type="button" @click="closeNotificationSettings">Kapat</button>
             <button v-if="notificationPermissionState !== 'granted'" class="btn" type="button" @click="requestNotificationPermission">İzin iste</button>
+            <button class="btn" type="button" @click="openBackupDialog">Yedekleme</button>
             <button class="btn btn-primary" type="submit">Kaydet</button>
           </div>
         </form>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button>Kapat</button></form>
+    </dialog>
+
+    <dialog id="backup-dialog" ref="backupDialog" class="modal">
+      <div class="modal-box max-w-lg">
+        <h3 class="text-lg font-semibold">Yedekleme ve taşıma</h3>
+        <p class="mt-2 text-sm text-base-content/55">
+          Yerel verileriniz sunucuya gönderilmez. Yedek dosyası işlemleri, kategorileri, tekrarlanan kuralları, abonelikleri, bütçeleri ve ayarları içerir.
+        </p>
+        <div class="mt-4 grid gap-3">
+          <button class="btn btn-primary" type="button" @click="exportBackup">
+            Tam yedeği dışa aktar (.json)
+          </button>
+          <button class="btn" type="button" @click="exportTransactionCsv">
+            İşlemleri CSV olarak dışa aktar
+          </button>
+          <label class="fieldset">
+            <span class="fieldset-legend">Yedeği geri yükle</span>
+            <input type="file" accept=".json,application/json" class="file-input w-full" @change="handleBackupFile" />
+          </label>
+          <p class="text-xs text-base-content/55">
+            Geri yükleme tüm mevcut verileri yedekteki verilerle değiştirir. Destructive işlemden önce mevcut veri otomatik bir kurtarma anlık görüntüsü olarak saklanır.
+          </p>
+          <p v-if="backupStatus" class="alert" :class="backupStatusError ? 'alert-error' : 'alert-success'">
+            <span>{{ backupStatus }}</span>
+          </p>
+        </div>
+        <div class="modal-action">
+          <button class="btn" type="button" @click="closeBackupDialog">Kapat</button>
+        </div>
       </div>
       <form method="dialog" class="modal-backdrop"><button>Kapat</button></form>
     </dialog>
@@ -533,6 +446,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import BudgetsSection from './expense-tracker/BudgetsSection.vue';
+import DashboardReportsSection from './expense-tracker/DashboardReportsSection.vue';
+import RecurringTransactionsSection from './expense-tracker/RecurringTransactionsSection.vue';
+import SubscriptionsSection from './expense-tracker/SubscriptionsSection.vue';
 import { formatMinorUnits, minorUnitsToDecimal, parseDecimalMinorUnits } from '../data/money';
 import { createId, createBudgetRepository, createCategoryRepository, createRecurringTransactionRepository, createSubscriptionRepository, createTransactionRepository, getOrCreateSettings, seedDefaultCategories, updateSettings } from '../data/repositories';
 import { filterAndSortTransactions, validateTransactionInput } from '../data/transactions';
@@ -540,6 +457,7 @@ import { validateRecurringInput, type DueOccurrence } from '../data/recurring';
 import { getAnnualizedCostMinor, getMonthlyEquivalentMinor, getUpcomingRenewals, validateSubscriptionInput } from '../data/subscriptions';
 import { checkNotificationPermission, explainAndRequestNotificationPermission, reconcileNativeNotifications, registerNotificationLifecycleReconciliation } from '../data/nativeNotifications';
 import { calculateBudgetUsage, validateBudgetInput } from '../data/budgets';
+import { createBackup, restoreBackup, transactionsToCsv, validateBackup } from '../data/backup';
 import type { BudgetDocument, CategoryDocument, RecurringTransactionDocument, SettingsDocument, SubscriptionDocument, TransactionDocument, TransactionType } from '../data/types';
 
 const transactions = ref<TransactionDocument[]>([]);
@@ -569,8 +487,11 @@ const subscriptionDialog = ref<HTMLDialogElement | null>(null);
 const subscriptionPaymentDialog = ref<HTMLDialogElement | null>(null);
 const notificationSettingsDialog = ref<HTMLDialogElement | null>(null);
 const budgetDialog = ref<HTMLDialogElement | null>(null);
+const backupDialog = ref<HTMLDialogElement | null>(null);
 const notificationPermissionState = ref<'unknown' | 'prompt' | 'granted' | 'denied'>('unknown');
 const notificationSettingsError = ref('');
+const backupStatus = ref('');
+const backupStatusError = ref(false);
 const notificationLifecycleCleanup = ref<(() => void) | null>(null);
 const monthlyReminderEnabled = ref(false);
 const monthlyReminderDay = ref(1);
@@ -713,15 +634,21 @@ const filteredTransactions = computed(() => filterAndSortTransactions(transactio
 }));
 
 const formattedBalance = computed(() => formatMinorUnits(transactions.value.reduce((total, transaction) =>
-  total + (transaction.type === 'income' ? transaction.amountMinor : -transaction.amountMinor), 0),
+  transaction.currency === (settings.value?.defaultCurrency ?? 'TRY')
+    ? total + (transaction.type === 'income' ? transaction.amountMinor : -transaction.amountMinor)
+    : total, 0),
 settings.value?.defaultCurrency ?? 'TRY', settings.value?.locale));
 
 const formattedIncome = computed(() => formatMinorUnits(transactions.value.reduce((total, transaction) =>
-  total + (transaction.type === 'income' ? transaction.amountMinor : 0), 0),
+  transaction.currency === (settings.value?.defaultCurrency ?? 'TRY') && transaction.type === 'income'
+    ? total + transaction.amountMinor
+    : total, 0),
 settings.value?.defaultCurrency ?? 'TRY', settings.value?.locale));
 
 const formattedExpenses = computed(() => formatMinorUnits(transactions.value.reduce((total, transaction) =>
-  total + (transaction.type === 'expense' ? transaction.amountMinor : 0), 0),
+  transaction.currency === (settings.value?.defaultCurrency ?? 'TRY') && transaction.type === 'expense'
+    ? total + transaction.amountMinor
+    : total, 0),
 settings.value?.defaultCurrency ?? 'TRY', settings.value?.locale));
 
 async function load() {
@@ -933,6 +860,88 @@ function closeNotificationSettings() {
   notificationSettingsDialog.value?.close();
 }
 
+function openBackupDialog() {
+  backupStatus.value = '';
+  backupStatusError.value = false;
+  backupDialog.value?.showModal();
+}
+
+function closeBackupDialog() {
+  backupDialog.value?.close();
+}
+
+function downloadText(filename: string, text: string, mimeType: string) {
+  const blob = new Blob([text], { type: `${mimeType};charset=utf-8` });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function exportBackup() {
+  backupStatusError.value = false;
+  try {
+    const backup = await createBackup();
+    downloadText(
+      `cuzdan-backup-${new Date().toISOString().slice(0, 10)}.json`,
+      JSON.stringify(backup, null, 2),
+      'application/json',
+    );
+    backupStatus.value = 'Tam yedek dosyası dışa aktarıldı.';
+  } catch (error) {
+    backupStatusError.value = true;
+    backupStatus.value = error instanceof Error ? error.message : 'Yedek dışa aktarılamadı';
+  }
+}
+
+function exportTransactionCsv() {
+  backupStatusError.value = false;
+  try {
+    const csv = `\ufeff${transactionsToCsv(transactions.value, settings.value?.locale ?? 'tr-TR')}`;
+    downloadText(
+      `cuzdan-islemler-${new Date().toISOString().slice(0, 10)}.csv`,
+      csv,
+      'text/csv',
+    );
+    backupStatus.value = 'İşlem CSV dosyası dışa aktarıldı.';
+  } catch (error) {
+    backupStatusError.value = true;
+    backupStatus.value = error instanceof Error ? error.message : 'CSV dışa aktarılamadı';
+  }
+}
+
+async function handleBackupFile(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  backupStatusError.value = false;
+  backupStatus.value = '';
+
+  try {
+    const parsed: unknown = JSON.parse(await file.text());
+    validateBackup(parsed);
+    const confirmed = window.confirm(
+      'Geri yükleme mevcut tüm işlemleri, kategorileri, tekrarlanan kuralları, abonelikleri, bütçeleri ve ayarları yedekteki verilerle değiştirecektir. Mevcut veri için kurtarma anlık görüntüsü otomatik olarak saklanacaktır. Devam edilsin mi?',
+    );
+    if (!confirmed) {
+      input.value = '';
+      return;
+    }
+    await restoreBackup(parsed);
+    await load();
+    backupStatus.value = 'Yedek geri yüklendi. Mevcut verilerin kurtarma anlık görüntüsü saklandı.';
+  } catch (error) {
+    backupStatusError.value = true;
+    backupStatus.value = error instanceof Error ? error.message : 'Yedek geri yüklenemedi';
+  } finally {
+    input.value = '';
+  }
+}
+
 async function requestNotificationPermission() {
   notificationSettingsError.value = '';
   try {
@@ -967,6 +976,10 @@ function openSubscriptionSection() {
 
 function openBudgetSection() {
   document.getElementById('budget-section')?.scrollIntoView({ behavior: 'smooth' });
+}
+
+function openReportSection() {
+  document.getElementById('report-section')?.scrollIntoView({ behavior: 'smooth' });
 }
 
 function openNewBudget(categoryId = 'uncategorized') {
