@@ -1,0 +1,31 @@
+{
+  "name": "expense-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "capacitor": "cap",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9",
+    "@capacitor/core": "^9",
+    "@capacitor/preferences": "^9",
+    "@tailwindcss/vite": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "rxdb": "17.6.0",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.46"
+  },
+  "devDependencies": {
+    "@astrojs/vue": "^7.1.6",
+    "@capacitor/cli": "^9",
+    "astro": "^7.4.14",
+    "fake-indexeddb": "6.2.9",
+    "typescript": "^7.0.2",
+    "vitest": "5.1.2"
+  }
+}

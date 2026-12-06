@@ -1,0 +1,30 @@
+# Development Roadmap
+
+Statuses: `Pending`, `In Progress`, `Blocked`, `Completed`.
+
+| ID | Task | Dependencies | Status |
+|---|---|---|---|
+| 00 | Project inspection and setup | None | Completed |
+| 01 | Local document database layer | 00 | Completed |
+| 02 | Categories and transaction management | 01 | Completed |
+| 03 | Recurring income and expense engine | 01, 02 | Pending |
+| 04 | Subscription management | 01, 02 | Pending |
+| 05 | Local notification system | 00, 03, 04 | Pending |
+| 06 | Monthly budget management | 01, 02 | Pending |
+| 07 | Dashboard and reports | 02, 03, 04, 06 | Pending |
+| 08 | Backup and data export/import | 01, 02, 03, 04, 06 | Pending |
+| 09 | Integration testing, accessibility, and polish | 00-08 | In Progress |
+
+## Execution rules
+
+1. Start with Task 00.
+2. Do not start a task until its dependencies are completed.
+3. Work on one task at a time.
+4. Update the corresponding task file and this roadmap after each task.
+5. A task is complete only after its acceptance criteria and tests pass.
+6. If blocked, record the blocker and stop dependent work.
+7. Do not automatically proceed through architecture decisions that require user approval.
+
+## Current progress
+
+No tasks have been verified as completed yet.

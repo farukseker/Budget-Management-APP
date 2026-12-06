@@ -1,0 +1,75 @@
+{
+  "skills": {
+    "build-actions-generator": {
+      "commit": "1329ecd80621c4aeca37858f4af7071d1ecfeac2",
+      "computedHash": "6bfe3d11ec233f2bb5f5f1ece1e869c76de874ca674104de91f2cf718a9b5ac8",
+      "skillPath": "skills/build-actions-generator/SKILL.md",
+      "source": "ionic-team/capacitor-skills",
+      "sourceType": "github"
+    },
+    "bun-api": {
+      "commit": "95362e11b2b4451ae184cde465c1e37ca1c99a3d",
+      "computedHash": "d053cd14d0c1f7cf89213b655a2cfa5e601878c3b0d82c141db725535df64e93",
+      "skillPath": "skills/bun-api/SKILL.md",
+      "source": "dmythro/agent-skills",
+      "sourceType": "github"
+    },
+    "bun-cli": {
+      "commit": "95362e11b2b4451ae184cde465c1e37ca1c99a3d",
+      "computedHash": "1b489c58c451f1f006200091f199f740a010df974a74a3b974504ce4caa360c6",
+      "skillPath": "skills/bun-cli/SKILL.md",
+      "source": "dmythro/agent-skills",
+      "sourceType": "github"
+    },
+    "capacitor-plugin-generator": {
+      "commit": "1329ecd80621c4aeca37858f4af7071d1ecfeac2",
+      "computedHash": "8b78be794f6e563e07aa159092f296bdd9c978abc78b5c7fc179f48eade4ebf2",
+      "skillPath": "skills/capacitor-plugin-generator/SKILL.md",
+      "source": "ionic-team/capacitor-skills",
+      "sourceType": "github"
+    },
+    "capacitor-uiscene-migrator": {
+      "commit": "1329ecd80621c4aeca37858f4af7071d1ecfeac2",
+      "computedHash": "4e08f29e368725b4c2ffe1d6070bd5fb8c96c2c35ee5880862118877bb1053f3",
+      "skillPath": "skills/capacitor-uiscene-migrator/SKILL.md",
+      "source": "ionic-team/capacitor-skills",
+      "sourceType": "github"
+    },
+    "cordova-plugin-migrator": {
+      "commit": "1329ecd80621c4aeca37858f4af7071d1ecfeac2",
+      "computedHash": "6c9550d0d22e4a623f923ae2a23fa8b7da7eb9c3ff334a3c34b6c3c0d864e8fb",
+      "skillPath": "skills/cordova-plugin-migrator/SKILL.md",
+      "source": "ionic-team/capacitor-skills",
+      "sourceType": "github"
+    },
+    "daisyui": {
+      "commit": "42c76795161d81b723988e5b7848c07697abbce0",
+      "computedHash": "1585d0a690f9507ed11b0e744b56b6fdbccd8e11ae192e0b1f71814cc312c687",
+      "skillPath": "skills/daisyui/SKILL.md",
+      "source": "saadeghi/daisyui",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "6e83444ffacecd38b93d1be8381967de84a427f6",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "unslop": {
+      "commit": "620163eedb3529d9cd23a3994ed8d287d06f760d",
+      "computedHash": "34b16270083f9892424a0b41dec4d5f25a73709c9cffa7702e57c723000e6df5",
+      "skillPath": "skills/unslop/SKILL.md",
+      "source": "heydamir/unslop",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

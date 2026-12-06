@@ -1,0 +1,21 @@
+node_modules/
+
+.dist/
+
+dist/
+
+bun.lockb
+
+# Ignore logs
+*.log
+
+# OS files
+.DS_Store
+
+# Bun specific
+.bun
+
+.claude/
+.astro/
+node_modules/
+dist/
