@@ -28,9 +28,9 @@
             <span class="badge badge-ghost">{{ rangeLabel }}</span>
           </div>
           <div class="mt-3 grid grid-cols-3 gap-2">
-            <div><p class="text-xs text-base-content/55">Gelir</p><p class="mt-1 font-semibold tabular-nums text-success">{{ formatAmount(cashFlow.incomeMinor, cashFlow.currency) }}</p></div>
-            <div><p class="text-xs text-base-content/55">Gider</p><p class="mt-1 font-semibold tabular-nums text-error">{{ formatAmount(cashFlow.expenseMinor, cashFlow.currency) }}</p></div>
-            <div><p class="text-xs text-base-content/55">Net</p><p class="mt-1 font-semibold tabular-nums" :class="cashFlow.netMinor < 0 ? 'text-error' : ''">{{ cashFlow.netMinor < 0 ? '-' : '' }}{{ formatAmount(cashFlow.netMinor < 0 ? -cashFlow.netMinor : cashFlow.netMinor, cashFlow.currency) }}</p></div>
+            <div><p class="text-xs text-base-content/55">Gelir</p><p class="mt-1 font-semibold tabular-nums text-success">{{ props.formatAmount(cashFlow.incomeMinor, cashFlow.currency) }}</p></div>
+            <div><p class="text-xs text-base-content/55">Gider</p><p class="mt-1 font-semibold tabular-nums text-error">{{ props.formatAmount(cashFlow.expenseMinor, cashFlow.currency) }}</p></div>
+            <div><p class="text-xs text-base-content/55">Net</p><p class="mt-1 font-semibold tabular-nums" :class="cashFlow.netMinor < 0 ? 'text-error' : ''">{{ cashFlow.netMinor < 0 ? '-' : '' }}{{ props.formatAmount(cashFlow.netMinor < 0 ? -cashFlow.netMinor : cashFlow.netMinor, cashFlow.currency) }}</p></div>
           </div>
         </div>
       </article>
@@ -46,8 +46,8 @@
           <h3 class="card-title text-base">Kategori harcamaları</h3>
           <div v-if="categorySpending.length" class="mt-2 divide-y divide-base-300/60">
             <div v-for="item in categorySpending" :key="`${item.currency}-${item.categoryId}`" class="flex items-center justify-between gap-3 py-2">
-              <span class="text-sm">{{ categoryName(item.categoryId) }}</span>
-              <span class="text-sm font-semibold tabular-nums">{{ item.currency }} · {{ formatAmount(item.spentMinor, item.currency) }}</span>
+              <span class="text-sm">{{ props.categoryName(item.categoryId) }}</span>
+              <span class="text-sm font-semibold tabular-nums">{{ item.currency }} · {{ props.formatAmount(item.spentMinor, item.currency) }}</span>
             </div>
           </div>
           <p v-else class="mt-3 text-sm text-base-content/55">Bu dönemde gider kaydı bulunmadı.</p>
@@ -61,8 +61,8 @@
           <div v-if="budgetUsages.length" class="mt-2 space-y-3">
             <div v-for="usage in budgetUsages" :key="usage.budget.id">
               <div class="flex items-end justify-between gap-3">
-                <div><p class="text-sm font-medium">{{ categoryName(usage.budget.categoryId) }}</p><p class="text-xs text-base-content/45">{{ usage.budget.currency }}</p></div>
-                <p class="text-sm tabular-nums">{{ formatAmount(usage.spentMinor, usage.budget.currency) }} / {{ formatAmount(usage.budget.limitMinor, usage.budget.currency) }}</p>
+                <div><p class="text-sm font-medium">{{ props.categoryName(usage.budget.categoryId) }}</p><p class="text-xs text-base-content/45">{{ usage.budget.currency }}</p></div>
+                <p class="text-sm tabular-nums">{{ props.formatAmount(usage.spentMinor, usage.budget.currency) }} / {{ props.formatAmount(usage.budget.limitMinor, usage.budget.currency) }}</p>
               </div>
               <progress class="progress mt-2 w-full" :class="usage.isOverBudget ? 'progress-error' : usage.percentageUsed >= 80 ? 'progress-warning' : 'progress-primary'" :value="Math.min(Math.round(usage.percentageUsed), 100)" max="100"></progress>
             </div>
@@ -78,8 +78,8 @@
           <h3 class="card-title text-base">Son işlemler</h3>
           <div v-if="recentTransactions.length" class="mt-2 divide-y divide-base-300/60">
             <div v-for="transaction in recentTransactions" :key="transaction.id" class="flex items-center justify-between gap-3 py-2">
-              <div class="min-w-0"><p class="truncate text-sm font-medium">{{ transaction.title }}</p><p class="text-xs text-base-content/45">{{ formatDate(transaction.date) }} · {{ categoryName(transaction.categoryId) }}</p></div>
-              <span class="shrink-0 text-sm font-semibold tabular-nums" :class="transaction.type === 'income' ? 'text-success' : 'text-error'">{{ transaction.type === 'income' ? '+' : '-' }}{{ formatAmount(transaction.amountMinor, transaction.currency) }}</span>
+              <div class="min-w-0"><p class="truncate text-sm font-medium">{{ transaction.title }}</p><p class="text-xs text-base-content/45">{{ props.formatDate(transaction.date) }} · {{ props.categoryName(transaction.categoryId) }}</p></div>
+              <span class="shrink-0 text-sm font-semibold tabular-nums" :class="transaction.type === 'income' ? 'text-success' : 'text-error'">{{ transaction.type === 'income' ? '+' : '-' }}{{ props.formatAmount(transaction.amountMinor, transaction.currency) }}</span>
             </div>
           </div>
           <p v-else class="mt-3 text-sm text-base-content/55">Gösterilecek son işlem yok.</p>
@@ -92,8 +92,8 @@
           <p class="mt-1 text-xs text-base-content/45">Tahminler, henüz tamamlanmış ödeme değildir.</p>
           <div v-if="upcomingCommitments.length" class="mt-2 divide-y divide-base-300/60">
             <div v-for="item in upcomingCommitments" :key="item.key" class="flex items-center justify-between gap-3 py-2">
-              <div><p class="text-sm font-medium">{{ item.title }}</p><p class="text-xs text-base-content/45">{{ item.kind }} · {{ formatDate(item.date) }}</p></div>
-              <span class="text-sm font-semibold tabular-nums">{{ formatAmount(item.amountMinor, item.currency) }}</span>
+              <div><p class="text-sm font-medium">{{ item.title }}</p><p class="text-xs text-base-content/45">{{ item.kind }} · {{ props.formatDate(item.date) }}</p></div>
+              <span class="text-sm font-semibold tabular-nums">{{ props.formatAmount(item.amountMinor, item.currency) }}</span>
             </div>
           </div>
           <p v-else class="mt-3 text-sm text-base-content/55">Yaklaşan 30 gün içinde tekrarlanan işlem veya abonelik yenilemesi yok.</p>
@@ -192,7 +192,7 @@ const normalizedSummary = computed(() => {
   }
   if (totals.size === 0) return 'Aktif abonelik yok';
   return Array.from(totals.entries())
-    .map(([currency, amountMinor]) => `${formatAmount(amountMinor, currency)} / ay`)
+    .map(([currency, amountMinor]) => `${props.formatAmount(amountMinor, currency)} / ay`)
     .join(' · ');
 });
 

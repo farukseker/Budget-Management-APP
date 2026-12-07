@@ -56,6 +56,28 @@ Validate:
 - Notification behavior is documented for OS restrictions.
 - Backup files can be exported and restored.
 
+## Release and smoke checks
+
+Run:
+
+```bash
+bun run test
+bun run build
+```
+
+Serve the production output with `bunx astro preview --host 127.0.0.1 --port 4322`, then open the site once while network access is available. Disable network access and reload; the PWA shell and previously hydrated local data should remain available.
+
+Android unit tests require JDK 21:
+
+```bash
+cd android
+$env:JAVA_HOME='C:\Program Files\Java\jdk-21'
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+.\gradlew.bat test
+```
+
+Android notification delivery and backup file behavior require an emulator or physical device because OS policies vary.
+
 ## Date and money test cases
 
 Test:

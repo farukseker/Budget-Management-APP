@@ -27,4 +27,4 @@ Statuses: `Pending`, `In Progress`, `Blocked`, `Completed`.
 
 ## Current progress
 
-Tasks 00-06 are marked Completed. Task 09 remains In Progress; the ExpenseTracker component extraction does not complete its remaining integration and platform-validation criteria.
+Tasks 00-08 are marked Completed. Task 09 remains In Progress; the transaction screen is decomposed and visually polished, while its remaining integration and platform-validation criteria are outstanding.

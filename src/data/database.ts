@@ -58,7 +58,7 @@ export async function initializeDatabase(options: DatabaseOptions = {}): Promise
   databasePromise = createRxDatabase<AppCollections>({
     name: options.name ?? 'offline-personal-finance',
     storage: wrappedValidateAjvStorage({ storage: baseStorage }),
-    ignoreDuplicate: true,
+    ignoreDuplicate: import.meta.env.DEV,
   }).then(async (database) => {
     await database.addCollections({
       transactions: {

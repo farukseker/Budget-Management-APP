@@ -11,23 +11,53 @@
       </div>
 
       <nav class="mt-8 space-y-1" aria-label="Ana menü">
-        <button class="flex w-full items-center gap-3 rounded-lg bg-base-200 px-3 py-2.5 text-left text-sm font-medium" type="button">
+        <button
+          class="flex w-full items-center gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-left text-sm"
+          :class="activeSection === 'transactions' ? 'border-primary bg-base-200 font-medium' : ''"
+          :aria-current="activeSection === 'transactions' ? 'location' : undefined"
+          type="button"
+          @click="openTransactionsSection"
+        >
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>
           İşlemler
         </button>
-        <button class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm" type="button" @click="openRecurringSection">
+        <button
+          class="flex w-full items-center gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-left text-sm"
+          :class="activeSection === 'recurring' ? 'border-primary bg-base-200 font-medium' : ''"
+          :aria-current="activeSection === 'recurring' ? 'location' : undefined"
+          type="button"
+          @click="openRecurringSection"
+        >
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M18 12a7 7 0 0 0-12-4M6 12a7 7 0 0 0 12 4" /></svg>
           Tekrarlanan
         </button>
-        <button class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm" type="button" @click="openReportSection">
+        <button
+          class="flex w-full items-center gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-left text-sm"
+          :class="activeSection === 'reports' ? 'border-primary bg-base-200 font-medium' : ''"
+          :aria-current="activeSection === 'reports' ? 'location' : undefined"
+          type="button"
+          @click="openReportSection"
+        >
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V7" /></svg>
           Raporlar
         </button>
-        <button class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm" type="button" @click="openBudgetSection">
+        <button
+          class="flex w-full items-center gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-left text-sm"
+          :class="activeSection === 'budgets' ? 'border-primary bg-base-200 font-medium' : ''"
+          :aria-current="activeSection === 'budgets' ? 'location' : undefined"
+          type="button"
+          @click="openBudgetSection"
+        >
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v8M8 12h8" /></svg>
           Bütçe
         </button>
-        <button class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm" type="button" @click="openSubscriptionSection">
+        <button
+          class="flex w-full items-center gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-left text-sm"
+          :class="activeSection === 'subscriptions' ? 'border-primary bg-base-200 font-medium' : ''"
+          :aria-current="activeSection === 'subscriptions' ? 'location' : undefined"
+          type="button"
+          @click="openSubscriptionSection"
+        >
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg>
           Abonelikler
         </button>
@@ -53,6 +83,11 @@
           <span class="sm:hidden">Yeni</span>
         </button>
       </header>
+
+      <div v-if="databaseError" class="alert alert-error mt-4" role="alert">
+        <span>{{ databaseError }}</span>
+        <button class="btn btn-sm" type="button" @click="retryDatabaseLoad">Tekrar dene</button>
+      </div>
 
       <DashboardReportsSection
         :transactions="transactions"
@@ -108,131 +143,42 @@
         @delete="deleteBudget"
       />
 
-      <section class="mt-6 grid gap-3 lg:grid-cols-[1.45fr_1fr_1fr]">
-        <div class="balance-panel relative min-h-44 overflow-hidden rounded-box border border-base-content/10 p-5 sm:p-6">
-          <p class="text-sm text-neutral-content/65">Toplam bakiye · {{ settings?.defaultCurrency ?? 'TRY' }}</p>
-          <p class="mt-3 text-3xl font-semibold tabular-nums tracking-tight sm:text-4xl">{{ formattedBalance }}</p>
-          <div class="absolute bottom-5 left-5 right-5 flex items-end justify-between sm:left-6 sm:right-6">
-            <span class="text-xs text-neutral-content/55">Son kayıt {{ transactions.length ? formatDate(filteredTransactions[0]?.date ?? '') : 'henüz yok' }}</span>
-            <span class="grid h-9 w-9 place-items-center rounded-full border border-neutral-content/15">
-              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5" /></svg>
-            </span>
-          </div>
-        </div>
+      <BalanceSummary
+        :currency="settings?.defaultCurrency ?? 'TRY'"
+        :balance="formattedBalance"
+        :income="formattedIncome"
+        :expenses="formattedExpenses"
+        :last-record-date="transactions.length ? formatDate(filteredTransactions[0]?.date ?? '') : 'henüz yok'"
+      />
 
-        <article class="card border border-base-300/80 bg-base-100">
-          <div class="card-body min-h-44 justify-between p-5">
-            <div class="flex items-center justify-between">
-              <span class="text-sm text-base-content/60">Gelir · {{ settings?.defaultCurrency ?? 'TRY' }}</span>
-              <span class="grid h-8 w-8 place-items-center rounded-full bg-success/10 text-success">
-                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M7 10l5-5 5 5" /></svg>
-              </span>
-            </div>
-            <p class="text-2xl font-semibold tabular-nums text-success">{{ formattedIncome }}</p>
-          </div>
-        </article>
+      <TransactionsSection
+        v-model:start-date="startDate"
+        v-model:end-date="endDate"
+        v-model:type-filter="typeFilter"
+        v-model:category-filter="categoryFilter"
+        :filtered-transactions="filteredTransactions"
+        :categories="categories"
+        :category-name="categoryName"
+        :format-date="formatDate"
+        :format-amount="formatAmount"
+        @new-category="openNewCategory"
+        @edit="openEditTransaction"
+        @delete="deleteTransaction"
+      />
 
-        <article class="card border border-base-300/80 bg-base-100">
-          <div class="card-body min-h-44 justify-between p-5">
-            <div class="flex items-center justify-between">
-              <span class="text-sm text-base-content/60">Gider · {{ settings?.defaultCurrency ?? 'TRY' }}</span>
-              <span class="grid h-8 w-8 place-items-center rounded-full bg-error/10 text-error">
-                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M7 14l5 5 5-5" /></svg>
-              </span>
-            </div>
-            <p class="text-2xl font-semibold tabular-nums text-error">{{ formattedExpenses }}</p>
-          </div>
-        </article>
-      </section>
-
-      <section class="mt-6">
-        <div class="mb-3 flex items-end justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-semibold">Hareketler</h2>
-            <p class="mt-1 text-sm text-base-content/55">{{ filteredTransactions.length }} kayıt gösteriliyor</p>
-          </div>
-          <button class="btn btn-ghost btn-sm" type="button" @click="openNewCategory">
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 13l-7 7-9-9V4h7z" /><circle cx="7.5" cy="7.5" r="1" /></svg>
-            Kategoriler
-          </button>
-        </div>
-
-        <div class="card border border-base-300/80 bg-base-100">
-          <div class="grid gap-3 border-b border-base-300/70 p-4 sm:grid-cols-2 lg:grid-cols-4">
-            <label class="fieldset"><span class="fieldset-legend text-xs">Başlangıç</span><input v-model="startDate" type="date" class="input input-sm w-full" /></label>
-            <label class="fieldset"><span class="fieldset-legend text-xs">Bitiş</span><input v-model="endDate" type="date" class="input input-sm w-full" /></label>
-            <label class="fieldset"><span class="fieldset-legend text-xs">Tür</span><select v-model="typeFilter" class="select select-sm w-full"><option value="all">Tümü</option><option value="income">Gelir</option><option value="expense">Gider</option></select></label>
-            <label class="fieldset"><span class="fieldset-legend text-xs">Kategori</span><select v-model="categoryFilter" class="select select-sm w-full"><option value="all">Tümü</option><option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option></select></label>
-          </div>
-
-          <div class="hidden overflow-x-auto md:block">
-            <table class="table">
-              <thead><tr class="text-xs text-base-content/45"><th>Tarih</th><th>İşlem</th><th>Kategori</th><th>Tür</th><th class="text-right">Tutar</th><th><span class="sr-only">İşlemler</span></th></tr></thead>
-              <tbody>
-                <tr v-for="transaction in filteredTransactions" :key="transaction.id" class="border-base-300/60">
-                  <td class="whitespace-nowrap text-sm text-base-content/55">{{ formatDate(transaction.date) }}</td>
-                  <td><div class="font-medium">{{ transaction.title }}</div><div v-if="transaction.description" class="mt-0.5 max-w-xs truncate text-xs text-base-content/45">{{ transaction.description }}</div></td>
-                  <td><span class="inline-flex items-center gap-2 text-sm"><span class="h-2 w-2 rounded-full bg-base-content/25"></span>{{ categoryName(transaction.categoryId) }}</span></td>
-                  <td><span class="text-sm">{{ transaction.type === 'income' ? 'Gelir' : 'Gider' }}</span></td>
-                  <td class="text-right"><span class="font-semibold tabular-nums" :class="transaction.type === 'income' ? 'text-success' : 'text-error'">{{ transaction.type === 'income' ? '+' : '-' }}{{ formatAmount(transaction.amountMinor, transaction.currency) }}</span></td>
-                  <td>
-                    <div class="flex justify-end gap-1">
-                      <button class="btn btn-ghost btn-xs" type="button" :aria-label="`${transaction.title} düzenle`" @click="openEditTransaction(transaction)">
-                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4l11-11-4-4L4 16zM13 7l4 4" /></svg>
-                      </button>
-                      <button class="btn btn-ghost btn-xs text-error" type="button" :aria-label="`${transaction.title} sil`" @click="deleteTransaction(transaction)">
-                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" /></svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-                <tr v-if="filteredTransactions.length === 0"><td colspan="6" class="py-12 text-center text-base-content/55">Bu filtrelere uygun işlem bulunamadı.</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="divide-y divide-base-300/60 md:hidden">
-            <article v-for="transaction in filteredTransactions" :key="transaction.id" class="flex items-center gap-3 px-4 py-3">
-              <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full" :class="transaction.type === 'income' ? 'bg-success/10 text-success' : 'bg-error/10 text-error'">
-                <svg v-if="transaction.type === 'income'" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M7 10l5-5 5 5" /></svg>
-                <svg v-else viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M7 14l5 5 5-5" /></svg>
-              </span>
-              <button class="min-w-0 flex-1 text-left" type="button" @click="openEditTransaction(transaction)">
-                <span class="block truncate font-medium">{{ transaction.title }}</span>
-                <span class="mt-0.5 block text-xs text-base-content/45">{{ categoryName(transaction.categoryId) }} · {{ formatDate(transaction.date) }}</span>
-              </button>
-              <span class="font-semibold tabular-nums" :class="transaction.type === 'income' ? 'text-success' : 'text-error'">{{ transaction.type === 'income' ? '+' : '-' }}{{ formatAmount(transaction.amountMinor, transaction.currency) }}</span>
-            </article>
-            <p v-if="filteredTransactions.length === 0" class="px-4 py-10 text-center text-sm text-base-content/55">Bu filtrelere uygun işlem bulunamadı.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="mt-6 border-t border-base-300/70 pt-5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-semibold">Kategoriler</h2>
-          <button class="btn btn-ghost btn-xs" type="button" @click="openNewCategory">Kategori ekle</button>
-        </div>
-        <div class="mt-3 flex gap-2 overflow-x-auto pb-1">
-          <div v-for="category in categories" :key="category.id" class="flex shrink-0 items-center gap-2 rounded-field border border-base-300/80 bg-base-100 px-3 py-2 text-sm">
-            <span class="h-2 w-2 rounded-full bg-base-content/30"></span>
-            {{ category.name }}
-            <button type="button" class="text-base-content/45 hover:text-base-content" :aria-label="`${category.name} düzenle`" @click="openEditCategory(category)">
-              <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4l11-11-4-4L4 16z" /></svg>
-            </button>
-            <button v-if="!category.isDefault" type="button" class="text-base-content/45 hover:text-error" :aria-label="`${category.name} sil`" @click="requestDeleteCategory(category)">
-              <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" /></svg>
-            </button>
-          </div>
-        </div>
-      </section>
+      <CategoriesSection
+        :categories="categories"
+        @create="openNewCategory"
+        @edit="openEditCategory"
+        @delete="requestDeleteCategory"
+      />
     </div>
 
     <nav class="dock dock-sm fixed bottom-0 left-0 right-0 z-20 border-t border-base-300 bg-base-100 md:hidden" aria-label="Mobil menü">
-      <button class="dock-active"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg><span class="dock-label">İşlemler</span></button>
-      <button type="button" @click="openSubscriptionSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg><span class="dock-label">Abonelikler</span></button>
-      <button type="button" @click="openReportSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V7" /></svg><span class="dock-label">Raporlar</span></button>
-      <button type="button" @click="openBudgetSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 13l-7 7-9-9V4h7z" /></svg><span class="dock-label">Bütçe</span></button>
+      <button type="button" :class="{ 'dock-active': activeSection === 'transactions' }" :aria-current="activeSection === 'transactions' ? 'location' : undefined" @click="openTransactionsSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg><span class="dock-label">İşlemler</span></button>
+      <button type="button" :class="{ 'dock-active': activeSection === 'subscriptions' }" :aria-current="activeSection === 'subscriptions' ? 'location' : undefined" @click="openSubscriptionSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg><span class="dock-label">Abonelikler</span></button>
+      <button type="button" :class="{ 'dock-active': activeSection === 'reports' }" :aria-current="activeSection === 'reports' ? 'location' : undefined" @click="openReportSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V7" /></svg><span class="dock-label">Raporlar</span></button>
+      <button type="button" :class="{ 'dock-active': activeSection === 'budgets' }" :aria-current="activeSection === 'budgets' ? 'location' : undefined" @click="openBudgetSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 13l-7 7-9-9V4h7z" /></svg><span class="dock-label">Bütçe</span></button>
     </nav>
 
     <dialog id="transaction-dialog" ref="transactionDialog" class="modal">
@@ -446,10 +392,13 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import BalanceSummary from './expense-tracker/BalanceSummary.vue';
 import BudgetsSection from './expense-tracker/BudgetsSection.vue';
+import CategoriesSection from './expense-tracker/CategoriesSection.vue';
 import DashboardReportsSection from './expense-tracker/DashboardReportsSection.vue';
 import RecurringTransactionsSection from './expense-tracker/RecurringTransactionsSection.vue';
 import SubscriptionsSection from './expense-tracker/SubscriptionsSection.vue';
+import TransactionsSection from './expense-tracker/TransactionsSection.vue';
 import { formatMinorUnits, minorUnitsToDecimal, parseDecimalMinorUnits } from '../data/money';
 import { createId, createBudgetRepository, createCategoryRepository, createRecurringTransactionRepository, createSubscriptionRepository, createTransactionRepository, getOrCreateSettings, seedDefaultCategories, updateSettings } from '../data/repositories';
 import { filterAndSortTransactions, validateTransactionInput } from '../data/transactions';
@@ -467,6 +416,7 @@ const recurringRules = ref<RecurringTransactionDocument[]>([]);
 const dueOccurrences = ref<DueOccurrence[]>([]);
 const subscriptions = ref<SubscriptionDocument[]>([]);
 const budgets = ref<BudgetDocument[]>([]);
+const databaseError = ref('');
 const transactionRepository = createTransactionRepository();
 const categoryRepository = createCategoryRepository();
 const recurringRepository = createRecurringTransactionRepository();
@@ -475,6 +425,7 @@ const budgetRepository = createBudgetRepository();
 
 const startDate = ref('');
 const endDate = ref('');
+const activeSection = ref<'transactions' | 'recurring' | 'reports' | 'budgets' | 'subscriptions'>('transactions');
 const typeFilter = ref<TransactionType | 'all'>('all');
 const categoryFilter = ref<string | 'all'>('all');
 
@@ -652,21 +603,32 @@ const formattedExpenses = computed(() => formatMinorUnits(transactions.value.red
 settings.value?.defaultCurrency ?? 'TRY', settings.value?.locale));
 
 async function load() {
-  settings.value = await getOrCreateSettings();
-  monthlyReminderEnabled.value = settings.value.monthlyReminderEnabled;
-  monthlyReminderDay.value = settings.value.monthlyReminderDay;
-  monthlyReminderTime.value = settings.value.monthlyReminderTime;
-  notificationPermissionState.value = await checkNotificationPermission();
-  form.value.currency = settings.value.defaultCurrency;
-  recurringForm.value.currency = settings.value.defaultCurrency;
-  subscriptionForm.value.currency = settings.value.defaultCurrency;
-  budgetForm.value.currency = settings.value.defaultCurrency;
-  categories.value = await seedDefaultCategories();
-  transactions.value = await transactionRepository.list();
-  subscriptions.value = await subscriptionRepository.list();
-  budgets.value = await budgetRepository.list();
-  await processRecurringOnForeground();
-  await reconcileNativeNotifications();
+  databaseError.value = '';
+  try {
+    settings.value = await getOrCreateSettings();
+    monthlyReminderEnabled.value = settings.value.monthlyReminderEnabled;
+    monthlyReminderDay.value = settings.value.monthlyReminderDay;
+    monthlyReminderTime.value = settings.value.monthlyReminderTime;
+    notificationPermissionState.value = await checkNotificationPermission();
+    form.value.currency = settings.value.defaultCurrency;
+    recurringForm.value.currency = settings.value.defaultCurrency;
+    subscriptionForm.value.currency = settings.value.defaultCurrency;
+    budgetForm.value.currency = settings.value.defaultCurrency;
+    categories.value = await seedDefaultCategories();
+    transactions.value = await transactionRepository.list();
+    subscriptions.value = await subscriptionRepository.list();
+    budgets.value = await budgetRepository.list();
+    await processRecurringOnForeground();
+    await reconcileNativeNotifications();
+  } catch (error) {
+    databaseError.value = error instanceof Error
+      ? `Yerel veriler yüklenemedi: ${error.message}`
+      : 'Yerel veriler yüklenemedi.';
+  }
+}
+
+async function retryDatabaseLoad() {
+  await load();
 }
 
 function formatAmount(amountMinor: number, currency: string) {
@@ -971,15 +933,23 @@ async function saveNotificationSettings() {
 }
 
 function openSubscriptionSection() {
+  activeSection.value = 'subscriptions';
   document.getElementById('subscription-section')?.scrollIntoView({ behavior: 'smooth' });
 }
 
 function openBudgetSection() {
+  activeSection.value = 'budgets';
   document.getElementById('budget-section')?.scrollIntoView({ behavior: 'smooth' });
 }
 
 function openReportSection() {
+  activeSection.value = 'reports';
   document.getElementById('report-section')?.scrollIntoView({ behavior: 'smooth' });
+}
+
+function openTransactionsSection() {
+  activeSection.value = 'transactions';
+  document.getElementById('transactions-section')?.scrollIntoView({ behavior: 'smooth' });
 }
 
 function openNewBudget(categoryId = 'uncategorized') {
@@ -1151,26 +1121,33 @@ async function saveSubscription() {
 
   const now = new Date().toISOString();
   const dayOfMonth = Number(subscriptionForm.value.startDate.slice(-2));
-  if (editingSubscriptionId.value) {
-    await subscriptionRepository.update(editingSubscriptionId.value, {
-      ...input,
-      dayOfMonth,
-      lastPaymentDate: subscriptionForm.value.lastPaymentDate || undefined,
-      status: 'active',
-      updatedAt: now,
-    });
-  } else {
-    await subscriptionRepository.create({
-      id: createId(),
-      ...input,
-      dayOfMonth,
-      lastPaymentDate: subscriptionForm.value.lastPaymentDate || undefined,
-      status: 'active',
-      createdAt: now,
-      updatedAt: now,
-    });
+  try {
+    if (editingSubscriptionId.value) {
+      await subscriptionRepository.update(editingSubscriptionId.value, {
+        ...input,
+        dayOfMonth,
+        lastPaymentDate: subscriptionForm.value.lastPaymentDate || undefined,
+        status: 'active',
+        updatedAt: now,
+      });
+    } else {
+      await subscriptionRepository.create({
+        id: createId(),
+        ...input,
+        dayOfMonth,
+        lastPaymentDate: subscriptionForm.value.lastPaymentDate || undefined,
+        status: 'active',
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    subscriptions.value = await subscriptionRepository.list();
+  } catch (error) {
+    subscriptionErrors.value = [
+      error instanceof Error ? `Abonelik kaydedilemedi: ${error.message}` : 'Abonelik kaydedilemedi.',
+    ];
+    return;
   }
-  subscriptions.value = await subscriptionRepository.list();
   closeSubscriptionDialog();
   await reconcileNativeNotifications();
 }
@@ -1221,6 +1198,7 @@ async function recordSubscriptionPayment() {
 }
 
 function openRecurringSection() {
+  activeSection.value = 'recurring';
   document.getElementById('recurring-section')?.scrollIntoView({ behavior: 'smooth' });
 }
 

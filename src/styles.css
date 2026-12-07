@@ -33,25 +33,18 @@ textarea {
 }
 
 .finance-shell {
-  background:
-    linear-gradient(to right, oklch(0% 0 0 / 0.045) 1px, transparent 1px) 0 0 / 64px 64px,
-    oklch(98% 0.006 95);
+  background: oklch(98% 0.006 95);
+}
+
+.finance-shell svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.5;
 }
 
 .balance-panel {
   background: oklch(24% 0.025 170);
   color: oklch(98% 0.008 155);
-  box-shadow: 0 16px 32px oklch(20% 0.02 170 / 0.12);
-}
-
-.balance-panel::after {
-  content: "";
-  position: absolute;
-  inset: auto -48px -72px auto;
-  width: 180px;
-  height: 180px;
-  border: 1px solid oklch(98% 0.008 155 / 0.12);
-  border-radius: 9999px;
 }
 
 .table tbody tr {
@@ -59,10 +52,6 @@ textarea {
 }
 
 @media (max-width: 767px) {
-  .finance-shell {
-    background: oklch(98% 0.006 95);
-  }
-
   .table tbody tr {
     height: 64px;
   }

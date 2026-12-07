@@ -35,7 +35,11 @@ Local storage adapter (initially Dexie / IndexedDB)
 
 ## Astro and Vue component boundaries
 
-Astro owns the document shell and hydrates `ExpenseTracker.vue` as the page's client-side Vue island. Keep shared page state and repository access in that root component; render recurring transactions, subscriptions, and budgets through focused Vue section components under `src/components/expense-tracker/`. Pass data and formatting functions as props and report user actions through typed events so the sections stay presentational and do not access persistence directly.
+Astro owns the document shell and hydrates `ExpenseTracker.vue` as the page's client-side Vue island. Keep shared page state and repository access in that root component; render the balance summary, transactions, categories, recurring transactions, subscriptions, budgets, and reports through focused Vue section components under `src/components/expense-tracker/`. Pass data and formatting functions as props and report user actions through typed events so the sections stay presentational and do not access persistence directly.
+
+Keep finance UI chrome on warm-neutral surfaces, reserve semantic green and red for income and expense, and use 16px line icons with a 1.5px stroke. Sidebar and mobile navigation should track the section they scroll to; the current section uses a restrained ledger-green marker and `aria-current="location"`.
+
+The static web build is installable as a PWA shell. `public/sw.js` caches the app shell and same-origin assets after a successful first load, allowing a cold reload with network disabled. RxDB remains the local persistence source; the service worker does not cache or proxy financial API data because the app has no backend.
 
 Capacitor native capabilities are accessed through plugins, not directly from domain components.
 
