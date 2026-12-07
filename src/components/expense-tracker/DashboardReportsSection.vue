@@ -2,20 +2,20 @@
   <section id="report-section" class="mt-6">
     <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 class="text-lg font-semibold">Genel görünüm ve raporlar</h2>
+        <h2 class="text-lg font-semibold">{{ t('Overview and reports') }}</h2>
         <p class="mt-1 text-sm text-base-content/55">{{ rangeLabel }}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <select v-model="summaryMode" class="select select-sm" aria-label="Rapor dönemi">
-          <option value="month">Aylık</option>
-          <option value="year">Yıllık</option>
-          <option value="range">Özel aralık</option>
+        <select v-model="summaryMode" class="select select-sm" :aria-label="t('Report period')">
+          <option value="month">{{ t('Monthly') }}</option>
+          <option value="year">{{ t('Yearly') }}</option>
+          <option value="range">{{ t('Custom range') }}</option>
         </select>
-        <input v-if="summaryMode === 'month'" v-model="selectedMonth" type="month" class="input input-sm" aria-label="Rapor ayı" />
-        <input v-if="summaryMode === 'year'" v-model.number="selectedYear" type="number" min="2000" max="2100" class="input input-sm w-28" aria-label="Rapor yılı" />
+        <input v-if="summaryMode === 'month'" v-model="selectedMonth" type="month" class="input input-sm" :aria-label="t('Report month')" />
+        <input v-if="summaryMode === 'year'" v-model.number="selectedYear" type="number" min="2000" max="2100" class="input input-sm w-28" :aria-label="t('Report year')" />
         <template v-if="summaryMode === 'range'">
-          <input v-model="rangeStart" type="date" class="input input-sm" aria-label="Rapor başlangıcı" />
-          <input v-model="rangeEnd" type="date" class="input input-sm" aria-label="Rapor bitişi" />
+          <input v-model="rangeStart" type="date" class="input input-sm" :aria-label="t('Report start date')" />
+          <input v-model="rangeEnd" type="date" class="input input-sm" :aria-label="t('Report end date')" />
         </template>
       </div>
     </div>
@@ -28,35 +28,35 @@
             <span class="badge badge-ghost">{{ rangeLabel }}</span>
           </div>
           <div class="mt-3 grid grid-cols-3 gap-2">
-            <div><p class="text-xs text-base-content/55">Gelir</p><p class="mt-1 font-semibold tabular-nums text-success">{{ props.formatAmount(cashFlow.incomeMinor, cashFlow.currency) }}</p></div>
-            <div><p class="text-xs text-base-content/55">Gider</p><p class="mt-1 font-semibold tabular-nums text-error">{{ props.formatAmount(cashFlow.expenseMinor, cashFlow.currency) }}</p></div>
-            <div><p class="text-xs text-base-content/55">Net</p><p class="mt-1 font-semibold tabular-nums" :class="cashFlow.netMinor < 0 ? 'text-error' : ''">{{ cashFlow.netMinor < 0 ? '-' : '' }}{{ props.formatAmount(cashFlow.netMinor < 0 ? -cashFlow.netMinor : cashFlow.netMinor, cashFlow.currency) }}</p></div>
+            <div><p class="text-xs text-base-content/55">{{ t('Income') }}</p><p class="mt-1 font-semibold tabular-nums text-success">{{ props.formatAmount(cashFlow.incomeMinor, cashFlow.currency) }}</p></div>
+            <div><p class="text-xs text-base-content/55">{{ t('Expense') }}</p><p class="mt-1 font-semibold tabular-nums text-error">{{ props.formatAmount(cashFlow.expenseMinor, cashFlow.currency) }}</p></div>
+            <div><p class="text-xs text-base-content/55">{{ t('Net') }}</p><p class="mt-1 font-semibold tabular-nums" :class="cashFlow.netMinor < 0 ? 'text-error' : ''">{{ cashFlow.netMinor < 0 ? '-' : '' }}{{ props.formatAmount(cashFlow.netMinor < 0 ? -cashFlow.netMinor : cashFlow.netMinor, cashFlow.currency) }}</p></div>
           </div>
         </div>
       </article>
     </div>
     <div v-else class="card border border-dashed border-base-300/80 bg-base-100 px-4 py-10 text-center">
-      <p class="font-medium">Bu dönemde kayıtlı işlem yok</p>
-      <p class="mt-1 text-sm text-base-content/55">Yeni bir işlem ekleyerek genel görünümü güncelleyebilirsiniz.</p>
+      <p class="font-medium">{{ t('No transactions recorded for this period') }}</p>
+      <p class="mt-1 text-sm text-base-content/55">{{ t('Add a transaction to update this overview.') }}</p>
     </div>
 
     <div class="mt-3 grid gap-3 lg:grid-cols-2">
       <article class="card border border-base-300/80 bg-base-100">
         <div class="card-body p-4">
-          <h3 class="card-title text-base">Kategori harcamaları</h3>
+          <h3 class="card-title text-base">{{ t('Category spending') }}</h3>
           <div v-if="categorySpending.length" class="mt-2 divide-y divide-base-300/60">
             <div v-for="item in categorySpending" :key="`${item.currency}-${item.categoryId}`" class="flex items-center justify-between gap-3 py-2">
               <span class="text-sm">{{ props.categoryName(item.categoryId) }}</span>
               <span class="text-sm font-semibold tabular-nums">{{ item.currency }} · {{ props.formatAmount(item.spentMinor, item.currency) }}</span>
             </div>
           </div>
-          <p v-else class="mt-3 text-sm text-base-content/55">Bu dönemde gider kaydı bulunmadı.</p>
+          <p v-else class="mt-3 text-sm text-base-content/55">{{ t('No expenses recorded for this period.') }}</p>
         </div>
       </article>
 
       <article class="card border border-base-300/80 bg-base-100">
         <div class="card-body p-4">
-          <h3 class="card-title text-base">Bütçe ilerlemesi</h3>
+          <h3 class="card-title text-base">{{ t('Budget progress') }}</h3>
           <p class="text-xs text-base-content/45">{{ reportMonthLabel }}</p>
           <div v-if="budgetUsages.length" class="mt-2 space-y-3">
             <div v-for="usage in budgetUsages" :key="usage.budget.id">
@@ -67,7 +67,7 @@
               <progress class="progress mt-2 w-full" :class="usage.isOverBudget ? 'progress-error' : usage.percentageUsed >= 80 ? 'progress-warning' : 'progress-primary'" :value="Math.min(Math.round(usage.percentageUsed), 100)" max="100"></progress>
             </div>
           </div>
-          <p v-else class="mt-3 text-sm text-base-content/55">Seçili ay için bütçe tanımlanmadı.</p>
+          <p v-else class="mt-3 text-sm text-base-content/55">{{ t('No budget defined for the selected month.') }}</p>
         </div>
       </article>
     </div>
@@ -75,37 +75,37 @@
     <div class="mt-3 grid gap-3 lg:grid-cols-2">
       <article class="card border border-base-300/80 bg-base-100">
         <div class="card-body p-4">
-          <h3 class="card-title text-base">Son işlemler</h3>
+          <h3 class="card-title text-base">{{ t('Recent transactions') }}</h3>
           <div v-if="recentTransactions.length" class="mt-2 divide-y divide-base-300/60">
             <div v-for="transaction in recentTransactions" :key="transaction.id" class="flex items-center justify-between gap-3 py-2">
               <div class="min-w-0"><p class="truncate text-sm font-medium">{{ transaction.title }}</p><p class="text-xs text-base-content/45">{{ props.formatDate(transaction.date) }} · {{ props.categoryName(transaction.categoryId) }}</p></div>
               <span class="shrink-0 text-sm font-semibold tabular-nums" :class="transaction.type === 'income' ? 'text-success' : 'text-error'">{{ transaction.type === 'income' ? '+' : '-' }}{{ props.formatAmount(transaction.amountMinor, transaction.currency) }}</span>
             </div>
           </div>
-          <p v-else class="mt-3 text-sm text-base-content/55">Gösterilecek son işlem yok.</p>
+          <p v-else class="mt-3 text-sm text-base-content/55">{{ t('No recent transactions to show.') }}</p>
         </div>
       </article>
 
       <article class="card border border-base-300/80 bg-base-100">
         <div class="card-body p-4">
-          <h3 class="card-title text-base">Yaklaşan taahhütler</h3>
-          <p class="mt-1 text-xs text-base-content/45">Tahminler, henüz tamamlanmış ödeme değildir.</p>
+          <h3 class="card-title text-base">{{ t('Upcoming commitments') }}</h3>
+          <p class="mt-1 text-xs text-base-content/45">{{ t('Forecasts are not completed payments.') }}</p>
           <div v-if="upcomingCommitments.length" class="mt-2 divide-y divide-base-300/60">
             <div v-for="item in upcomingCommitments" :key="item.key" class="flex items-center justify-between gap-3 py-2">
               <div><p class="text-sm font-medium">{{ item.title }}</p><p class="text-xs text-base-content/45">{{ item.kind }} · {{ props.formatDate(item.date) }}</p></div>
               <span class="text-sm font-semibold tabular-nums">{{ props.formatAmount(item.amountMinor, item.currency) }}</span>
             </div>
           </div>
-          <p v-else class="mt-3 text-sm text-base-content/55">Yaklaşan 30 gün içinde tekrarlanan işlem veya abonelik yenilemesi yok.</p>
+          <p v-else class="mt-3 text-sm text-base-content/55">{{ t('No recurring transactions or subscription renewals in the next 30 days.') }}</p>
         </div>
       </article>
     </div>
 
     <div class="mt-3 alert border border-base-300/80 bg-base-100">
       <div class="w-full">
-        <p class="font-medium">Abonelik özeti</p>
+        <p class="font-medium">{{ t('Subscription summary') }}</p>
         <p class="mt-1 text-sm">{{ normalizedSummary }}</p>
-        <p class="mt-1 text-xs text-base-content/45">{{ activeSubscriptionCount }} aktif abonelik · Normalize edilmiş aylık maliyet gerçek gider değildir; ödenen tutarlar nakit akışına yalnızca gerçek işlem olarak girer.</p>
+        <p class="mt-1 text-xs text-base-content/45">{{ t('{count} active subscriptions · Normalized monthly cost is not an actual expense; recorded payments enter cash flow only as transactions.', { count: activeSubscriptionCount }) }}</p>
       </div>
     </div>
   </section>
@@ -113,6 +113,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useI18n } from '../../i18n';
 import { calculateBudgetUsage, getMonthDateRange } from '../../data/budgets';
 import { calculateCashFlow, calculateCategorySpending, getYearDateRange } from '../../data/reports';
 import { getMonthlyEquivalentMinor, getUpcomingRenewals } from '../../data/subscriptions';
@@ -129,7 +130,10 @@ const props = defineProps<{
   categoryName: (id: string) => string;
   formatAmount: (amountMinor: number, currency: string) => string;
   formatDate: (date: string) => string;
+  locale: string;
 }>();
+
+const { t } = useI18n();
 
 const summaryMode = ref<'month' | 'year' | 'range'>('month');
 const today = new Date();
@@ -154,9 +158,14 @@ const selectedRange = computed(() => {
 });
 
 const rangeLabel = computed(() => {
-  if (summaryMode.value === 'month') return `${selectedMonth.value} aylık özet`;
-  if (summaryMode.value === 'year') return `${selectedYear.value} yıllık özet`;
-  return `${selectedRange.value.startDate} – ${selectedRange.value.endDate}`;
+  if (summaryMode.value === 'month') {
+    const [year, month] = selectedMonth.value.split('-').map(Number);
+    const monthLabel = new Intl.DateTimeFormat(props.locale, { month: 'long', year: 'numeric' })
+      .format(new Date(year || today.getFullYear(), (month || 1) - 1, 1));
+    return t('Monthly summary', { month: monthLabel });
+  }
+  if (summaryMode.value === 'year') return t('Yearly summary', { year: selectedYear.value });
+  return `${props.formatDate(selectedRange.value.startDate)} – ${props.formatDate(selectedRange.value.endDate)}`;
 });
 
 const cashFlows = computed(() => calculateCashFlow(props.transactions, selectedRange.value.startDate, selectedRange.value.endDate));
@@ -174,8 +183,11 @@ const reportMonth = computed(() => {
   return { year: today.getFullYear(), month: today.getMonth() + 1 };
 });
 
-const reportMonthLabel = computed(() =>
-  `${reportMonth.value.year}-${String(reportMonth.value.month).padStart(2, '0')} dönemi`);
+const reportMonthLabel = computed(() => {
+  const month = new Intl.DateTimeFormat(props.locale, { month: 'long', year: 'numeric' })
+    .format(new Date(reportMonth.value.year, reportMonth.value.month - 1, 1));
+  return t('Period: {period}', { period: month });
+});
 
 const budgetUsages = computed<BudgetUsage[]>(() => props.budgets
   .filter(budget => budget.year === reportMonth.value.year && budget.month === reportMonth.value.month)
@@ -190,7 +202,7 @@ const normalizedSummary = computed(() => {
     if (subscription.status !== 'active') continue;
     totals.set(subscription.currency, (totals.get(subscription.currency) ?? 0) + getMonthlyEquivalentMinor(subscription));
   }
-  if (totals.size === 0) return 'Aktif abonelik yok';
+  if (totals.size === 0) return t('No active subscriptions');
   return Array.from(totals.entries())
     .map(([currency, amountMinor]) => `${props.formatAmount(amountMinor, currency)} / ay`)
     .join(' · ');
@@ -208,7 +220,7 @@ const upcomingCommitments = computed(() => {
       items.push({
         key: `recurring:${rule.id}`,
         title: rule.title,
-        kind: 'Tekrarlanan tahmin',
+        kind: t('Recurring forecast'),
         date: rule.nextDueDate,
         amountMinor: rule.amountMinor,
         currency: rule.currency,
@@ -219,7 +231,7 @@ const upcomingCommitments = computed(() => {
     items.push({
       key: `subscription:${subscription.id}`,
       title: subscription.name,
-      kind: 'Abonelik yenilemesi',
+      kind: t('Subscription renewal'),
       date: subscription.nextRenewalDate,
       amountMinor: subscription.amountMinor,
       currency: subscription.currency,
@@ -229,7 +241,7 @@ const upcomingCommitments = computed(() => {
     items.push({
       key: `due:${due.occurrenceKey}`,
       title: due.rule.title,
-      kind: 'Onay bekleyen tekrar',
+      kind: t('Recurring approval pending'),
       date: due.date,
       amountMinor: due.rule.amountMinor,
       currency: due.rule.currency,

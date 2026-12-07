@@ -2,18 +2,18 @@
   <section id="recurring-section" class="mt-6">
     <div class="mb-3 flex items-end justify-between gap-3">
       <div>
-        <h2 class="text-lg font-semibold">Tekrarlanan işlemler</h2>
-        <p class="mt-1 text-sm text-base-content/55">{{ rules.length }} tanımlı</p>
+        <h2 class="text-lg font-semibold">{{ t('Recurring transactions') }}</h2>
+        <p class="mt-1 text-sm text-base-content/55">{{ t('{count} recurring rules', { count: rules.length }) }}</p>
       </div>
       <button class="btn btn-ghost btn-sm" type="button" @click="emit('create')">
-        Tekrar ekle
+        {{ t('Add recurring') }}
       </button>
     </div>
 
     <div v-if="dueOccurrences.length" class="mb-3 alert alert-warning">
       <div class="flex-1">
-        <p class="font-medium">{{ dueOccurrences.length }} işlem onay bekliyor</p>
-        <p class="text-xs">Prompt modundaki gecikmiş işlemler yalnızca onaylandığında kayda eklenir.</p>
+        <p class="font-medium">{{ t('{count} items awaiting approval', { count: dueOccurrences.length }) }}</p>
+        <p class="text-xs">{{ t('Overdue items in prompt mode are recorded only after you confirm them.') }}</p>
       </div>
     </div>
 
@@ -23,9 +23,9 @@
           <h3 class="card-title text-base">{{ due.rule.title }}</h3>
           <p class="text-sm text-base-content/55">{{ formatDate(due.date) }} · {{ formatAmount(due.rule.amountMinor, due.rule.currency) }}</p>
           <div v-if="due.rule.handlingMode === 'prompt'" class="card-actions mt-2">
-            <button class="btn btn-ghost btn-sm" type="button" @click="emit('skip-due', due)">Atla</button>
-            <button class="btn btn-sm" type="button" @click="emit('edit-due', due)">Düzenle</button>
-            <button class="btn btn-primary btn-sm" type="button" @click="emit('confirm-due', due)">Onayla</button>
+            <button class="btn btn-ghost btn-sm" type="button" @click="emit('skip-due', due)">{{ t('Skip') }}</button>
+            <button class="btn btn-sm" type="button" @click="emit('edit-due', due)">{{ t('Edit') }}</button>
+            <button class="btn btn-primary btn-sm" type="button" @click="emit('confirm-due', due)">{{ t('Confirm') }}</button>
           </div>
         </div>
       </article>
@@ -39,29 +39,32 @@
           </span>
           <button class="min-w-0 flex-1 text-left" type="button" @click="emit('edit', rule)">
             <span class="block truncate font-medium">{{ rule.title }}</span>
-            <span class="mt-0.5 block text-xs text-base-content/45">{{ frequencyLabel(rule) }} · Sonraki {{ formatDate(rule.nextDueDate) }}</span>
+            <span class="mt-0.5 block text-xs text-base-content/45">{{ frequencyLabel(rule) }} · {{ t('Next due {date}', { date: formatDate(rule.nextDueDate) }) }}</span>
           </button>
           <span class="hidden font-semibold tabular-nums sm:block">{{ formatAmount(rule.amountMinor, rule.currency) }}</span>
           <select
             class="select select-sm w-28"
             :value="rule.status"
-            :aria-label="`${rule.title} durumu`"
+            :aria-label="t('Status for {name}', { name: rule.title })"
             @change="emit('change-status', rule, ($event.target as HTMLSelectElement).value)"
           >
-            <option value="active">Aktif</option>
-            <option value="paused">Duraklatıldı</option>
-            <option value="ended">Sonlandırıldı</option>
+            <option value="active">{{ t('Active') }}</option>
+            <option value="paused">{{ t('Paused') }}</option>
+            <option value="ended">{{ t('Ended') }}</option>
           </select>
         </article>
-        <p v-if="rules.length === 0" class="px-4 py-8 text-center text-sm text-base-content/55">Henüz tekrarlanan işlem tanımlanmadı.</p>
+        <p v-if="rules.length === 0" class="px-4 py-8 text-center text-sm text-base-content/55">{{ t('No recurring transactions have been defined yet.') }}</p>
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from '../../i18n';
 import type { DueOccurrence } from '../../data/recurring';
 import type { RecurringTransactionDocument } from '../../data/types';
+
+const { t } = useI18n();
 
 defineProps<{
   rules: RecurringTransactionDocument[];

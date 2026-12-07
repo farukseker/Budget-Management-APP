@@ -53,6 +53,7 @@ Tasks 00 through 08.
 - Extracted recurring transactions, subscriptions, and budgets into focused Vue section components. `ExpenseTracker.vue` retains shared state and persistence actions; sections use typed props and events.
 - Kept Astro's page shell and `client:load` hydration boundary unchanged.
 - Replaced scroll-to-section navigation with five static Astro pages for transactions, recurring transactions, reports, budgets, and subscriptions, using URL links in the desktop sidebar and mobile dock.
+- Added a typed offline translation catalog for Turkish and English, a persisted language selector, translated finance screens/forms/statuses, and locale-aware report labels.
 
 ## Files Changed
 - `astro.config.mjs`
@@ -157,3 +158,19 @@ Tasks 00 through 08.
     - Native notification delivery and other remaining Task 09 checks are still outstanding.
   - Follow-up work:
     - Continue the remaining Task 09 validation work; do not mark Task 09 complete until its acceptance criteria are satisfied.
+- Turkish and English interface:
+  - What was implemented: added a typed in-app translation catalog, localized the finance navigation, all finance sections and dialogs, status/frequency labels, common validation messages, and accessible names; added a selector that persists the selected locale in the existing local settings record and updates document language/title and locale-sensitive date/amount formatting.
+  - Important files changed: `src/i18n.ts`, `src/i18n.test.ts`, `src/components/ExpenseTracker.vue`, `src/components/expense-tracker/`, and `docs/DEVELOPMENT.md`.
+  - Tests and commands actually run:
+    - `bun run test` - passed: 37 tests.
+    - `bun run build` - passed; Astro built all five pages. The existing large-bundle warning remains.
+    - `bunx tsc --noEmit --target ES2022 --module ESNext --moduleResolution bundler --skipLibCheck src\i18n.ts src\i18n.test.ts` - passed.
+    - `git diff --check` - passed.
+    - Translation coverage check - all 210 literal UI translation keys are present with no duplicate dictionary keys.
+    - Browser smoke check - verified English content on all five finance pages, the subscriptions count and transaction dialog, persisted English through reload, then switched back to Turkish and reloaded to verify the preference persisted.
+  - Known limitations:
+    - User-entered category names, transaction text, and subscription details are intentionally not translated.
+    - The repository has no full-project type-check or lint script; the Astro build compiled the UI components, and the standalone TypeScript check covered the translation module and its tests.
+    - Task 09 remains In Progress; native and remaining release checks are still outstanding.
+  - Follow-up work:
+    - Continue the remaining Task 09 acceptance criteria; do not mark Task 09 complete until its native and release checks are satisfied.

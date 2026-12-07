@@ -12,6 +12,10 @@ Record:
 - Existing tests and lint/type-check setup
 - Existing persistence or notification dependencies
 
+## Application language
+
+The interface supports Turkish (`tr-TR`) and English (`en-US`) through the typed, local translation catalog in `src/i18n.ts`; no remote translation service or additional runtime dependency is used. The selected language is stored in the existing local settings document (`locale`), so it is available offline and persists across app restarts. The same locale is used for dates and number formatting. User-entered finance names and descriptions remain unchanged.
+
 ## Suggested setup
 
 If starting from an empty repository, use the project owner's chosen Vue + TypeScript + Capacitor setup. Do not scaffold a second app inside an existing app.

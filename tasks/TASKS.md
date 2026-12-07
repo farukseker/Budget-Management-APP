@@ -27,4 +27,4 @@ Statuses: `Pending`, `In Progress`, `Blocked`, `Completed`.
 
 ## Current progress
 
-Tasks 00-08 are marked Completed. Task 09 remains In Progress; the five finance pages now use explicit document URLs that work with Capacitor Android's local server, while native notification/platform validation and other remaining release checks are outstanding.
+Tasks 00-08 are marked Completed. Task 09 remains In Progress; the five finance pages use explicit document URLs that work with Capacitor Android's local server, and the interface now supports Turkish and English. Native notification/platform validation and other remaining release checks are outstanding.
