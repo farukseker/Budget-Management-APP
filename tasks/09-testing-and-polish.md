@@ -31,6 +31,16 @@ Tasks 00 through 08.
 - Android behavior is verified; iOS behavior is verified if the environment is available.
 - Release/build instructions are documented.
 
+## Android startup validation
+- Root cause: Capacitor changed the Android application ID to `com.f4rukseker.budgetmanager`, but `MainActivity` remained in the generated `com.example.app` Java package. Android could not instantiate `com.f4rukseker.budgetmanager.MainActivity`.
+- Fix: moved `MainActivity` to `com/f4rukseker/budgetmanager/MainActivity.java`, aligned the Gradle namespace and application ID, and kept Android resources on the Budget Manager name.
+- Verification:
+  - `bunx cap sync android` - passed.
+  - Android debug APK build - passed with `BUILD SUCCESSFUL`.
+  - APK installed on the Pixel 7 Pro emulator and launched under `com.f4rukseker.budgetmanager/.MainActivity`.
+  - Android reported PID 5552 and the `MainActivity` window as resumed/focused.
+  - No remaining `com.example.app` or `expense-tracker` Android source references were found.
+
 ## Testing
 - [x] Full automated suite
 - [x] Offline smoke test
@@ -174,3 +184,17 @@ Tasks 00 through 08.
     - Task 09 remains In Progress; native and remaining release checks are still outstanding.
   - Follow-up work:
     - Continue the remaining Task 09 acceptance criteria; do not mark Task 09 complete until its native and release checks are satisfied.
+- Android package and startup repair:
+  - What was implemented: aligned the native Java package and Android Gradle package with the Capacitor application ID, and moved `MainActivity` to the correct package.
+  - Important files changed: `android/app/src/main/java/com/f4rukseker/budgetmanager/MainActivity.java`, `android/app/build.gradle`, and `android/app/src/main/res/values/strings.xml`.
+  - Tests and commands actually run:
+    - `bun run build` - passed.
+    - `bun run test` - passed: 37 tests.
+    - `bunx cap sync android` - passed.
+    - Android debug APK build - passed with `BUILD SUCCESSFUL`.
+    - Installed and launched the app on the Pixel 7 Pro emulator; the `MainActivity` window was resumed and focused.
+  - Known limitations:
+    - Native notification delivery and iOS validation remain outstanding.
+    - The emulator startup is verified, but a physical-device reboot, OS notification restrictions, and release signing still require manual validation.
+  - Follow-up work:
+    - Complete the remaining native notification and release acceptance checks before marking Task 09 Completed.
