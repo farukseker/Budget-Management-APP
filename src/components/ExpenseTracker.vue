@@ -73,6 +73,14 @@
           <h1 class="mt-1 text-2xl font-semibold tracking-tight md:text-[28px]">{{ sectionTitle }}</h1>
         </div>
         <div class="ml-auto flex items-center gap-2">
+          <button
+            class="btn btn-square btn-sm md:hidden"
+            type="button"
+            :aria-label="t('Settings')"
+            @click="openNotificationSettings"
+          >
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.5-2.4 1a7 7 0 0 0-1.8-1L14.4 3h-4.8l-.4 3a7 7 0 0 0-1.8 1l-2.4-1-2 3.5 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7 7 0 0 0 1.8 1l.4 3h4.8l.4-3a7 7 0 0 0 1.8-1l2.4 1 2-3.5-2-1.5c.1-.3.1-.7.1-1z" /></svg>
+          </button>
           <label class="sr-only" for="language-select">{{ t('Language') }}</label>
           <select id="language-select" class="select select-sm" :value="language" :aria-label="t('Language')" :disabled="!settings" @change="changeLanguage">
             <option value="tr">Türkçe</option>
@@ -206,6 +214,7 @@
       <a :href="sectionRoutes.reports" :class="{ 'dock-active': activeSection === 'reports' }" :aria-current="activeSection === 'reports' ? 'page' : undefined"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V7" /></svg><span class="dock-label">{{ t('Reports') }}</span></a>
       <a :href="sectionRoutes.budgets" :class="{ 'dock-active': activeSection === 'budgets' }" :aria-current="activeSection === 'budgets' ? 'page' : undefined"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 13l-7 7-9-9V4h7z" /></svg><span class="dock-label">{{ t('Budgets') }}</span></a>
       <a :href="sectionRoutes.subscriptions" :class="{ 'dock-active': activeSection === 'subscriptions' }" :aria-current="activeSection === 'subscriptions' ? 'page' : undefined"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg><span class="dock-label">{{ t('Subscription') }}</span></a>
+      <button type="button" :aria-label="t('Settings')" @click="openNotificationSettings"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.5-2.4 1a7 7 0 0 0-1.8-1L14.4 3h-4.8l-.4 3a7 7 0 0 0-1.8 1l-2.4-1-2 3.5 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7 7 0 0 0 1.8 1l.4 3h4.8l.4-3a7 7 0 0 0 1.8-1l2.4 1 2-3.5-2-1.5c.1-.3.1-.7.1-1z" /></svg><span class="dock-label">{{ t('Settings') }}</span></button>
     </nav>
 
     <dialog id="transaction-dialog" ref="transactionDialog" class="modal">
@@ -322,7 +331,7 @@
     </dialog>
 
     <dialog id="notification-settings-dialog" ref="notificationSettingsDialog" class="modal">
-      <div class="modal-box max-w-lg">
+      <div class="modal-box max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <h3 class="text-lg font-semibold">{{ t('Notifications') }}</h3>
         <p class="mt-2 text-sm text-base-content/55">
           {{ t('Notifications remind you about monthly financial reviews and subscription renewals. The operating system attempts delivery even when the app is closed; app logic does not run while the app is closed.') }}
@@ -350,11 +359,11 @@
           </div>
           <p class="text-sm">{{ t('Permission status: {status}', { status: notificationPermissionLabel }) }}</p>
           <p v-if="notificationSettingsError" class="alert alert-error"><span>{{ notificationSettingsError }}</span></p>
-          <div class="modal-action">
-            <button class="btn" type="button" @click="closeNotificationSettings">{{ t('Close') }}</button>
-            <button v-if="notificationPermissionState !== 'granted'" class="btn" type="button" @click="requestNotificationPermission">{{ t('Request permission') }}</button>
-            <button class="btn" type="button" @click="openBackupDialog">{{ t('Backup') }}</button>
-            <button class="btn btn-primary" type="submit">{{ t('Save') }}</button>
+          <div class="modal-action flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+            <button class="btn w-full sm:w-auto" type="button" @click="closeNotificationSettings">{{ t('Close') }}</button>
+            <button v-if="notificationPermissionState !== 'granted'" class="btn w-full sm:w-auto" type="button" @click="requestNotificationPermission">{{ t('Request permission') }}</button>
+            <button class="btn w-full sm:w-auto" type="button" @click="openBackupDialog">{{ t('Backup') }}</button>
+            <button class="btn btn-primary w-full sm:w-auto" type="submit">{{ t('Save') }}</button>
           </div>
         </form>
       </div>

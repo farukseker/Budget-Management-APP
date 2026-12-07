@@ -198,3 +198,18 @@ Tasks 00 through 08.
     - The emulator startup is verified, but a physical-device reboot, OS notification restrictions, and release signing still require manual validation.
   - Follow-up work:
     - Complete the remaining native notification and release acceptance checks before marking Task 09 Completed.
+- Mobile settings access and overflow fix:
+  - What was implemented: added the Settings action to the mobile page header and mobile dock, preserved the desktop sidebar Settings entry, and made the notification/settings dialog internally scrollable with stacked full-width actions on narrow screens.
+  - Important files changed: `src/components/ExpenseTracker.vue` and `docs/ARCHITECTURE.md`.
+  - Tests and commands actually run:
+    - `bun run test` - passed: 37 tests.
+    - `bun run build` - passed; the existing large-bundle warning remains.
+    - `git diff --check` - passed.
+    - `bunx cap sync android` - passed.
+    - Android debug APK build - passed with `BUILD SUCCESSFUL`.
+    - Installed and launched the updated APK on the connected Pixel 7 Pro emulator.
+  - Known limitations:
+    - The emulator screenshot showing the final open dialog was not captured in this validation pass.
+    - Native notification delivery and iOS validation remain outstanding.
+  - Follow-up work:
+    - Perform a final emulator interaction check with the updated APK to open Settings from the mobile header and dock and verify the dialog at narrow widths.

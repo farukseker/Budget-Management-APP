@@ -39,6 +39,8 @@ Astro owns the document shell and hydrates `ExpenseTracker.vue` as the page's cl
 
 Keep finance UI chrome on warm-neutral surfaces, reserve semantic green and red for income and expense, and use 16px line icons with a 1.5px stroke. Sidebar and mobile dock links navigate to the corresponding static page; the current page uses a restrained ledger-green marker and `aria-current="page"`. Normal browser history and direct links work without a client-side router.
 
+The settings dialog is available from both the mobile page header and mobile dock, and from the desktop sidebar. On narrow screens the dialog has a viewport-safe maximum height with internal scrolling and stacks its action buttons to avoid horizontal overflow.
+
 The static web build is installable as a PWA shell. `public/sw.js` precaches the five page documents and manifest, then caches same-origin assets and navigation responses, allowing the finance pages to load offline. RxDB remains the local persistence source; the service worker does not cache or proxy financial API data because the app has no backend.
 
 Capacitor native capabilities are accessed through plugins, not directly from domain components.
