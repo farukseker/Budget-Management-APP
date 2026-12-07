@@ -19,3 +19,6 @@ bun.lockb
 .astro/
 node_modules/
 dist/
+
+key
+moneytracker
