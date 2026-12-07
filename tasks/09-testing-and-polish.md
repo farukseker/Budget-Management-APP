@@ -52,6 +52,7 @@ Tasks 00 through 08.
 - Added the RxDB development-mode plugin to expose local database initialization errors during development.
 - Extracted recurring transactions, subscriptions, and budgets into focused Vue section components. `ExpenseTracker.vue` retains shared state and persistence actions; sections use typed props and events.
 - Kept Astro's page shell and `client:load` hydration boundary unchanged.
+- Replaced scroll-to-section navigation with five static Astro pages for transactions, recurring transactions, reports, budgets, and subscriptions, using URL links in the desktop sidebar and mobile dock.
 
 ## Files Changed
 - `astro.config.mjs`
@@ -127,3 +128,32 @@ Tasks 00 through 08.
     - No lint or standalone TypeScript-check script is configured in `package.json`.
   - Follow-up work:
     - Continue the remaining integration, accessibility, persistence, notification, backup, and native validation requirements for Task 09.
+- Separate finance pages:
+  - What was implemented: created URL-addressable Astro pages for all five primary finance sections, made the desktop sidebar and mobile dock navigate between them, rendered only the active page's section, added page-specific headings and create actions, and precached each route for offline access.
+  - Important files changed: `src/layouts/AppLayout.astro`, `src/pages/index.astro`, `src/pages/recurring.astro`, `src/pages/reports.astro`, `src/pages/budgets.astro`, `src/pages/subscriptions.astro`, `src/components/ExpenseTracker.vue`, `astro.config.mjs`, `public/sw.js`, and `docs/ARCHITECTURE.md`.
+  - Tests and commands actually run:
+    - `bun run test` - passed: 34 tests.
+    - `bun run build` - passed; generated all five static pages. The pre-existing large-bundle warning remains.
+    - `git diff --check` - passed.
+    - Production route smoke check - all five URLs returned HTTP 200.
+    - Browser smoke check - navigation to reports changed the URL and page heading, browser back returned to the previous page, all five mobile dock links rendered, and the 375px mobile viewport had no horizontal overflow.
+    - Offline browser smoke check - after service-worker installation, direct navigation to `/budgets/` with network disabled loaded the matching page.
+  - Known limitations:
+    - Native platform validation and the remaining Task 09 release checks are still outstanding.
+    - The offline route was verified in a browser, but not on a physical device. No lint or standalone type-check scripts are configured in `package.json`.
+  - Follow-up work:
+    - Continue the remaining Task 09 validation work; do not mark Task 09 complete until its acceptance criteria are satisfied.
+- Capacitor Android page navigation:
+  - What was implemented: changed navigation links and offline precaching to use the generated `index.html` documents. Capacitor Android's default HTML5 mode serves the root document for extensionless paths, so `/budgets/` changed the URL but still displayed the transactions page.
+  - Important files changed: `src/components/ExpenseTracker.vue`, `public/sw.js`, and `docs/ARCHITECTURE.md`.
+  - Tests and commands actually run:
+    - `bun run build` - passed; generated all five section documents.
+    - `bun run test` - passed: 34 tests.
+    - `bunx cap sync android` - passed and copied the web build to Android assets.
+    - `.\android\gradlew.bat --no-daemon -p android assembleDebug` with JDK 21 - passed.
+    - Installed the debug APK on the Android emulator and clicked the budget navigation link in its WebView; it opened `/budgets/index.html` with the “Bütçeler” page title.
+  - Known limitations:
+    - This route fix was verified on Android emulator only; iOS remains unavailable.
+    - Native notification delivery and other remaining Task 09 checks are still outstanding.
+  - Follow-up work:
+    - Continue the remaining Task 09 validation work; do not mark Task 09 complete until its acceptance criteria are satisfied.

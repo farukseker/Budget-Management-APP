@@ -11,56 +11,51 @@
       </div>
 
       <nav class="mt-8 space-y-1" aria-label="Ana menü">
-        <button
+        <a
+          :href="sectionRoutes.transactions"
           class="flex w-full items-center gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-left text-sm"
           :class="activeSection === 'transactions' ? 'border-primary bg-base-200 font-medium' : ''"
-          :aria-current="activeSection === 'transactions' ? 'location' : undefined"
-          type="button"
-          @click="openTransactionsSection"
+          :aria-current="activeSection === 'transactions' ? 'page' : undefined"
         >
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>
           İşlemler
-        </button>
-        <button
+        </a>
+        <a
+          :href="sectionRoutes.recurring"
           class="flex w-full items-center gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-left text-sm"
           :class="activeSection === 'recurring' ? 'border-primary bg-base-200 font-medium' : ''"
-          :aria-current="activeSection === 'recurring' ? 'location' : undefined"
-          type="button"
-          @click="openRecurringSection"
+          :aria-current="activeSection === 'recurring' ? 'page' : undefined"
         >
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M18 12a7 7 0 0 0-12-4M6 12a7 7 0 0 0 12 4" /></svg>
           Tekrarlanan
-        </button>
-        <button
+        </a>
+        <a
+          :href="sectionRoutes.reports"
           class="flex w-full items-center gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-left text-sm"
           :class="activeSection === 'reports' ? 'border-primary bg-base-200 font-medium' : ''"
-          :aria-current="activeSection === 'reports' ? 'location' : undefined"
-          type="button"
-          @click="openReportSection"
+          :aria-current="activeSection === 'reports' ? 'page' : undefined"
         >
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V7" /></svg>
           Raporlar
-        </button>
-        <button
+        </a>
+        <a
+          :href="sectionRoutes.budgets"
           class="flex w-full items-center gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-left text-sm"
           :class="activeSection === 'budgets' ? 'border-primary bg-base-200 font-medium' : ''"
-          :aria-current="activeSection === 'budgets' ? 'location' : undefined"
-          type="button"
-          @click="openBudgetSection"
+          :aria-current="activeSection === 'budgets' ? 'page' : undefined"
         >
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v8M8 12h8" /></svg>
           Bütçe
-        </button>
-        <button
+        </a>
+        <a
+          :href="sectionRoutes.subscriptions"
           class="flex w-full items-center gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-left text-sm"
           :class="activeSection === 'subscriptions' ? 'border-primary bg-base-200 font-medium' : ''"
-          :aria-current="activeSection === 'subscriptions' ? 'location' : undefined"
-          type="button"
-          @click="openSubscriptionSection"
+          :aria-current="activeSection === 'subscriptions' ? 'page' : undefined"
         >
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg>
           Abonelikler
-        </button>
+        </a>
       </nav>
 
       <div class="mt-auto border-t border-base-300/70 pt-4">
@@ -75,12 +70,24 @@
       <header class="flex items-center justify-between gap-4">
         <div>
           <p class="text-sm text-base-content/55">Çevrimdışı finans</p>
-          <h1 class="mt-1 text-2xl font-semibold tracking-tight md:text-[28px]">İşlemler</h1>
+          <h1 class="mt-1 text-2xl font-semibold tracking-tight md:text-[28px]">{{ sectionTitles[activeSection] }}</h1>
         </div>
-        <button class="btn btn-primary min-h-11 px-4" type="button" @click="openNewTransaction">
+        <button v-if="activeSection === 'transactions'" class="btn btn-primary min-h-11 px-4" type="button" @click="openNewTransaction">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           <span class="hidden sm:inline">Yeni işlem</span>
           <span class="sm:hidden">Yeni</span>
+        </button>
+        <button v-else-if="activeSection === 'recurring'" class="btn btn-primary min-h-11 px-4" type="button" @click="openNewRecurring">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          Tekrar ekle
+        </button>
+        <button v-else-if="activeSection === 'budgets'" class="btn btn-primary min-h-11 px-4" type="button" @click="openNewBudget">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          Yeni bütçe
+        </button>
+        <button v-else-if="activeSection === 'subscriptions'" class="btn btn-primary min-h-11 px-4" type="button" @click="openNewSubscription">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          Yeni abonelik
         </button>
       </header>
 
@@ -89,7 +96,40 @@
         <button class="btn btn-sm" type="button" @click="retryDatabaseLoad">Tekrar dene</button>
       </div>
 
+      <template v-if="activeSection === 'transactions'">
+        <BalanceSummary
+          :currency="settings?.defaultCurrency ?? 'TRY'"
+          :balance="formattedBalance"
+          :income="formattedIncome"
+          :expenses="formattedExpenses"
+          :last-record-date="transactions.length ? formatDate(filteredTransactions[0]?.date ?? '') : 'henüz yok'"
+        />
+
+        <TransactionsSection
+          v-model:start-date="startDate"
+          v-model:end-date="endDate"
+          v-model:type-filter="typeFilter"
+          v-model:category-filter="categoryFilter"
+          :filtered-transactions="filteredTransactions"
+          :categories="categories"
+          :category-name="categoryName"
+          :format-date="formatDate"
+          :format-amount="formatAmount"
+          @new-category="openNewCategory"
+          @edit="openEditTransaction"
+          @delete="deleteTransaction"
+        />
+
+        <CategoriesSection
+          :categories="categories"
+          @create="openNewCategory"
+          @edit="openEditCategory"
+          @delete="requestDeleteCategory"
+        />
+      </template>
+
       <DashboardReportsSection
+        v-if="activeSection === 'reports'"
         :transactions="transactions"
         :budgets="budgets"
         :subscriptions="subscriptions"
@@ -101,6 +141,7 @@
       />
 
       <RecurringTransactionsSection
+        v-if="activeSection === 'recurring'"
         :rules="recurringRules"
         :due-occurrences="dueOccurrences"
         :format-date="formatDate"
@@ -115,6 +156,7 @@
       />
 
       <SubscriptionsSection
+        v-if="activeSection === 'subscriptions'"
         :subscriptions="subscriptions"
         :filtered-subscriptions="filteredSubscriptions"
         :upcoming-renewals="upcomingRenewals"
@@ -133,6 +175,7 @@
       />
 
       <BudgetsSection
+        v-if="activeSection === 'budgets'"
         v-model:selected-month="selectedBudgetMonth"
         :usages="budgetUsages"
         :categories-without-budget="categoriesWithoutBudget"
@@ -143,42 +186,14 @@
         @delete="deleteBudget"
       />
 
-      <BalanceSummary
-        :currency="settings?.defaultCurrency ?? 'TRY'"
-        :balance="formattedBalance"
-        :income="formattedIncome"
-        :expenses="formattedExpenses"
-        :last-record-date="transactions.length ? formatDate(filteredTransactions[0]?.date ?? '') : 'henüz yok'"
-      />
-
-      <TransactionsSection
-        v-model:start-date="startDate"
-        v-model:end-date="endDate"
-        v-model:type-filter="typeFilter"
-        v-model:category-filter="categoryFilter"
-        :filtered-transactions="filteredTransactions"
-        :categories="categories"
-        :category-name="categoryName"
-        :format-date="formatDate"
-        :format-amount="formatAmount"
-        @new-category="openNewCategory"
-        @edit="openEditTransaction"
-        @delete="deleteTransaction"
-      />
-
-      <CategoriesSection
-        :categories="categories"
-        @create="openNewCategory"
-        @edit="openEditCategory"
-        @delete="requestDeleteCategory"
-      />
     </div>
 
     <nav class="dock dock-sm fixed bottom-0 left-0 right-0 z-20 border-t border-base-300 bg-base-100 md:hidden" aria-label="Mobil menü">
-      <button type="button" :class="{ 'dock-active': activeSection === 'transactions' }" :aria-current="activeSection === 'transactions' ? 'location' : undefined" @click="openTransactionsSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg><span class="dock-label">İşlemler</span></button>
-      <button type="button" :class="{ 'dock-active': activeSection === 'subscriptions' }" :aria-current="activeSection === 'subscriptions' ? 'location' : undefined" @click="openSubscriptionSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg><span class="dock-label">Abonelikler</span></button>
-      <button type="button" :class="{ 'dock-active': activeSection === 'reports' }" :aria-current="activeSection === 'reports' ? 'location' : undefined" @click="openReportSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V7" /></svg><span class="dock-label">Raporlar</span></button>
-      <button type="button" :class="{ 'dock-active': activeSection === 'budgets' }" :aria-current="activeSection === 'budgets' ? 'location' : undefined" @click="openBudgetSection"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 13l-7 7-9-9V4h7z" /></svg><span class="dock-label">Bütçe</span></button>
+      <a :href="sectionRoutes.transactions" :class="{ 'dock-active': activeSection === 'transactions' }" :aria-current="activeSection === 'transactions' ? 'page' : undefined"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg><span class="dock-label">İşlemler</span></a>
+      <a :href="sectionRoutes.recurring" :class="{ 'dock-active': activeSection === 'recurring' }" :aria-current="activeSection === 'recurring' ? 'page' : undefined"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M18 12a7 7 0 0 0-12-4M6 12a7 7 0 0 0 12 4" /></svg><span class="dock-label">Tekrar</span></a>
+      <a :href="sectionRoutes.reports" :class="{ 'dock-active': activeSection === 'reports' }" :aria-current="activeSection === 'reports' ? 'page' : undefined"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V7" /></svg><span class="dock-label">Raporlar</span></a>
+      <a :href="sectionRoutes.budgets" :class="{ 'dock-active': activeSection === 'budgets' }" :aria-current="activeSection === 'budgets' ? 'page' : undefined"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 13l-7 7-9-9V4h7z" /></svg><span class="dock-label">Bütçe</span></a>
+      <a :href="sectionRoutes.subscriptions" :class="{ 'dock-active': activeSection === 'subscriptions' }" :aria-current="activeSection === 'subscriptions' ? 'page' : undefined"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg><span class="dock-label">Abonelik</span></a>
     </nav>
 
     <dialog id="transaction-dialog" ref="transactionDialog" class="modal">
@@ -409,6 +424,25 @@ import { calculateBudgetUsage, validateBudgetInput } from '../data/budgets';
 import { createBackup, restoreBackup, transactionsToCsv, validateBackup } from '../data/backup';
 import type { BudgetDocument, CategoryDocument, RecurringTransactionDocument, SettingsDocument, SubscriptionDocument, TransactionDocument, TransactionType } from '../data/types';
 
+type FinanceSection = 'transactions' | 'recurring' | 'reports' | 'budgets' | 'subscriptions';
+
+const props = defineProps<{ section: FinanceSection }>();
+const activeSection = props.section;
+const sectionRoutes: Record<FinanceSection, string> = {
+  transactions: '/index.html',
+  recurring: '/recurring/index.html',
+  reports: '/reports/index.html',
+  budgets: '/budgets/index.html',
+  subscriptions: '/subscriptions/index.html',
+};
+const sectionTitles: Record<FinanceSection, string> = {
+  transactions: 'İşlemler',
+  recurring: 'Tekrarlanan işlemler',
+  reports: 'Raporlar',
+  budgets: 'Bütçeler',
+  subscriptions: 'Abonelikler',
+};
+
 const transactions = ref<TransactionDocument[]>([]);
 const categories = ref<CategoryDocument[]>([]);
 const settings = ref<SettingsDocument | null>(null);
@@ -425,7 +459,6 @@ const budgetRepository = createBudgetRepository();
 
 const startDate = ref('');
 const endDate = ref('');
-const activeSection = ref<'transactions' | 'recurring' | 'reports' | 'budgets' | 'subscriptions'>('transactions');
 const typeFilter = ref<TransactionType | 'all'>('all');
 const categoryFilter = ref<string | 'all'>('all');
 
@@ -932,26 +965,6 @@ async function saveNotificationSettings() {
   }
 }
 
-function openSubscriptionSection() {
-  activeSection.value = 'subscriptions';
-  document.getElementById('subscription-section')?.scrollIntoView({ behavior: 'smooth' });
-}
-
-function openBudgetSection() {
-  activeSection.value = 'budgets';
-  document.getElementById('budget-section')?.scrollIntoView({ behavior: 'smooth' });
-}
-
-function openReportSection() {
-  activeSection.value = 'reports';
-  document.getElementById('report-section')?.scrollIntoView({ behavior: 'smooth' });
-}
-
-function openTransactionsSection() {
-  activeSection.value = 'transactions';
-  document.getElementById('transactions-section')?.scrollIntoView({ behavior: 'smooth' });
-}
-
 function openNewBudget(categoryId = 'uncategorized') {
   editingBudgetId.value = '';
   budgetErrors.value = [];
@@ -1195,11 +1208,6 @@ async function recordSubscriptionPayment() {
   } catch (error) {
     subscriptionPaymentError.value = error instanceof Error ? error.message : 'Could not record payment';
   }
-}
-
-function openRecurringSection() {
-  activeSection.value = 'recurring';
-  document.getElementById('recurring-section')?.scrollIntoView({ behavior: 'smooth' });
 }
 
 function recurringFrequencyLabel(rule: RecurringTransactionDocument) {

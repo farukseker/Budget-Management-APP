@@ -1,5 +1,13 @@
-const CACHE_NAME = 'offline-personal-finance-v1';
-const APP_SHELL = ['/', '/manifest.webmanifest'];
+const CACHE_NAME = 'offline-personal-finance-v4';
+const APP_SHELL = [
+  '/',
+  '/index.html',
+  '/recurring/index.html',
+  '/reports/index.html',
+  '/budgets/index.html',
+  '/subscriptions/index.html',
+  '/manifest.webmanifest',
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -30,14 +38,14 @@ self.addEventListener('fetch', event => {
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
-        .then(response => {
+        .then(async response => {
           if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put('/', copy));
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(event.request, response.clone());
           }
           return response;
         })
-        .catch(() => caches.match('/')),
+        .catch(async () => (await caches.match(event.request)) ?? (await caches.match('/'))),
     );
     return;
   }
