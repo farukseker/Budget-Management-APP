@@ -4,6 +4,9 @@ An offline-first personal finance application for tracking income, expenses, rec
 
 The application is intended to run locally on Android/iOS through Capacitor. No backend, hosted database, account system, or remote API is required.
 
+|![App main page](./.images/Screenshot_20261208_025659.png)|![App subscriptions page](./.images/Screenshot_20261208_022040.png)|
+|---|---
+
 ## Product goals
 
 - Keep financial data on the user's device.
